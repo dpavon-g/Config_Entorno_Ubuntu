@@ -1,0 +1,128 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Entorno Ubuntu: guía de instalación y uso</title><style>
+@page{size:A4;margin:20mm 18mm 18mm;@bottom-right{content:counter(page);font:9pt Inter;color:#7a7394}}
+@page:first{margin:0;@bottom-right{content:""}}
+*{box-sizing:border-box}body{margin:0;font:10.2pt/1.5 Inter,sans-serif;color:#24203a;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.cover{height:297mm;padding:42mm 18mm 0;background:linear-gradient(#0d0d26,#342c68);color:#efeaff;break-after:page}
+.cover h1{font:600 34pt/1.12 "Inter Display",Inter;margin:0 0 6mm;color:#fff}.cover p{font-size:12.5pt;max-width:135mm;margin:0 0 14mm;color:#cfc6f2}
+.cover img{width:100%;border-radius:3mm;border:1px solid #6a5a9c}.cover small{display:block;margin-top:8mm;color:#b3a8dc;font-size:9.5pt}
+h2{font:600 17pt "Inter Display",Inter;color:#4b3480;margin:9mm 0 3mm;break-after:avoid}h3{font-size:11.3pt;margin:5mm 0 1.5mm;break-after:avoid}
+.first{margin-top:0}p{margin:0 0 2.6mm}ul,ol{margin:0 0 3mm;padding-left:6mm}li{margin-bottom:1mm}
+table{break-inside:avoid;width:100%;border-collapse:collapse;margin:2mm 0 4mm;font-size:9.4pt}th{text-align:left;color:#4b3480;border-bottom:1.5px solid #8b74c4}
+th,td{padding:1.7mm 3mm 1.7mm 0;vertical-align:top}td{border-bottom:1px solid #e3def0}tr{break-inside:avoid}td:first-child{white-space:nowrap;padding-right:6mm}
+code{font:8.9pt "JetBrainsMono Nerd Font",monospace;background:#f1eefa;padding:.3mm 1.2mm;border-radius:1mm}
+pre{background:#17152f;color:#e9e4ff;padding:3.5mm 4.5mm;border-radius:2mm;font:9pt/1.55 "JetBrainsMono Nerd Font",monospace;margin:2mm 0 4mm;break-inside:avoid}
+kbd{font:500 8.6pt Inter;border:1px solid #b9add9;border-radius:1.2mm;padding:.2mm 1.6mm;background:#f8f6fd}
+.note{border-left:3px solid #8b74c4;background:#f6f3fc;padding:2.5mm 4mm;margin:3mm 0 4mm;break-inside:avoid}.note p{margin:0}
+</style></head><body>
+<section class="cover"><h1>Entorno Ubuntu</h1><p>GNOME cuidado y ligero, terminal con zsh y tiling que se enciende solo cuando lo quieres. Qué incluye, cómo instalarlo y cómo usarlo.</p>
+<img src="escritorio.png"><small>github.com/dpavon-g/Config_Entorno_Ubuntu · Diciembre de 2026 · Hecho en Ubuntu 26.04 con GNOME 50</small></section>
+
+<h2 class="first">1. Instalación</h2>
+<p>Hace falta Ubuntu con GNOME, conexión a internet y un usuario con permisos de sudo. Abre una terminal dentro del escritorio y ejecuta:</p>
+<pre>sudo apt install -y git
+git clone https://github.com/dpavon-g/Config_Entorno_Ubuntu.git
+cd Config_Entorno_Ubuntu
+bash install.sh</pre>
+<p>No uses <code>sudo</code> con el instalador: pide la contraseña cuando la necesita. Al terminar, <b>cierra sesión y vuelve a entrar</b> para que se carguen las extensiones.</p>
+<p>Si el equipo no tiene GNOME, ejecuta primero <code>bash install.sh --system</code>, reinicia y después <code>bash install.sh</code>.</p>
+<table><tr><th>Opción</th><th>Qué hace</th></tr>
+<tr><td><code>--system</code></td><td>Solo paquetes y zram</td></tr><tr><td><code>--user</code></td><td>Solo la configuración de tu usuario, sin sudo</td></tr><tr><td><code>--no-zram</code></td><td>Instala sin la swap comprimida</td></tr></table>
+<p>Se puede repetir las veces que haga falta: actualiza lo que ya existe sin duplicarlo.</p>
+
+<h2>2. Atajos y comandos</h2>
+<h3>Ventanas y escritorio</h3>
+<table><tr><th>Atajo</th><th>Acción</th></tr>
+<tr><td><kbd>Super</kbd> <kbd>Shift</kbd> <kbd>T</kbd></td><td>Activar o desactivar el tiling</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>← ↑ ↓ →</kbd></td><td>Con tiling: mover la ventana a otra zona. Sin tiling: media pantalla, maximizar o restaurar</td></tr>
+<tr><td><kbd>Ctrl</kbd> + arrastrar</td><td>Con tiling: elegir zona</td></tr>
+<tr><td><kbd>Ctrl</kbd> <kbd>Alt</kbd> + arrastrar</td><td>Con tiling: ocupar varias zonas</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>V</kbd></td><td>Historial del portapapeles</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>M</kbd></td><td>Notificaciones y calendario</td></tr></table>
+<h3>Terminal</h3>
+<table><tr><th>Tecla o comando</th><th>Acción</th></tr>
+<tr><td><kbd>Tab</kbd></td><td>Autocompletar con un menú en el que se puede buscar</td></tr>
+<tr><td><kbd>→</kbd></td><td>Aceptar la sugerencia que aparece en gris</td></tr>
+<tr><td><kbd>Ctrl</kbd> <kbd>R</kbd> / <kbd>Ctrl</kbd> <kbd>T</kbd></td><td>Buscar en el historial / buscar archivos</td></tr>
+<tr><td><kbd>Esc</kbd> <kbd>Esc</kbd></td><td>Añadir <code>sudo</code> al comando</td></tr>
+<tr><td><kbd>Alt</kbd> <kbd>←</kbd> / <kbd>→</kbd></td><td>Carpeta anterior / siguiente</td></tr>
+<tr><td><code>z nombre</code></td><td>Saltar a una carpeta que ya has visitado</td></tr>
+<tr><td><code>extract archivo</code></td><td>Descomprimir casi cualquier formato</td></tr>
+<tr><td><code>copypath</code></td><td>Copiar la ruta actual</td></tr></table>
+<h3>Comandos propios</h3>
+<table><tr><th>Comando</th><th>Acción</th></tr>
+<tr><td><code>tiling on | off | status</code></td><td>Controlar el tiling desde la terminal</td></tr>
+<tr><td><code>pantalla</code></td><td>Buscar el mejor modo del monitor. Con <code>--ver</code> solo lo muestra</td></tr>
+<tr><td><code>fondo</code></td><td>Volver a colocar el fondo. Con <code>--sin-notas</code>, sin apuntes</td></tr></table>
+
+<h2>3. Qué incluye</h2>
+<h3>Aspecto</h3>
+<table><tr><th>Elemento</th><th>Elección</th></tr>
+<tr><td>Tema</td><td>Yaru oscuro con acento turquesa</td></tr><tr><td>Iconos y cursor</td><td>Papirus Dark y Bibata Modern Classic</td></tr>
+<tr><td>Tipografías</td><td>Inter para la interfaz y JetBrainsMono Nerd Font para la terminal</td></tr>
+<tr><td>Dock</td><td>Abajo, flotante, se oculta cuando una ventana lo tapa</td></tr>
+<tr><td>Fondo</td><td>Ondas en azul noche y morado, en 16:9 y 32:9, con los atajos dibujados arriba a la derecha</td></tr></table>
+<h3>Extensiones de GNOME</h3>
+<table><tr><th>Extensión</th><th>Para qué</th></tr>
+<tr><td>Tiling Shell</td><td>Tiling automático con separación entre ventanas. Se instala apagada</td></tr>
+<tr><td>Blur my Shell</td><td>Desenfoque en el panel, el dock y la vista general</td></tr>
+<tr><td>Just Perfection</td><td>Animaciones más rápidas y arranque directo al escritorio</td></tr>
+<tr><td>Caffeine</td><td>Evita que se apague la pantalla; se activa sola a pantalla completa</td></tr>
+<tr><td>Clipboard Indicator</td><td>Historial de 30 elementos. Solo guarda en disco los favoritos</td></tr></table>
+<p>Se descarga la versión que corresponde al GNOME de cada equipo. Si una extensión no es compatible, se omite y se avisa.</p>
+<h3>Terminal</h3>
+<table><tr><th>Componente</th><th>Detalle</th></tr>
+<tr><td>Kitty</td><td>Colores Dracula, ligera transparencia y pestañas abajo</td></tr>
+<tr><td>Oh My Zsh</td><td>Con el prompt Powerlevel10k</td></tr>
+<tr><td>Plugins añadidos</td><td>zsh-autosuggestions, fast-syntax-highlighting, zsh-completions y fzf-tab</td></tr>
+<tr><td>Plugins incluidos</td><td>git, sudo, extract, colored-man-pages, command-not-found, copypath, dirhistory, eza, fzf y zoxide; docker, si está instalado</td></tr>
+<tr><td>Herramientas</td><td><code>eza</code> (ls), <code>bat</code> (cat), <code>fd</code>, <code>ripgrep</code>, <code>fzf</code>, <code>zoxide</code>, <code>btop</code> y <code>fastfetch</code></td></tr></table>
+<h3>Aplicaciones de ajuste</h3><p>GNOME Tweaks y Extension Manager, para cambiar detalles sin usar la terminal.</p>
+<h3>Rendimiento</h3>
+<ul><li><b>zram:</b> swap comprimida en memoria, de la mitad de la RAM y como máximo 8 GB, con <code>vm.swappiness=100</code> y <code>vm.page-cluster=0</code>.</li>
+<li><b>Efectos:</b> sin desenfoque en ventanas ni menús, que es el más costoso.</li>
+<li><b>Fondo:</b> los atajos forman parte de la imagen, sin ningún programa en marcha.</li></ul>
+
+<h2>4. La pantalla en cada equipo</h2>
+<p>La resolución no va guardada en el repositorio. El instalador mira el monitor conectado, propone su resolución y frecuencia más altas y <b>pregunta antes de cambiar nada</b>.</p>
+<table><tr><th>Situación</th><th>Qué hace</th></tr>
+<tr><td>Un monitor</td><td>Propone su mejor modo</td></tr>
+<tr><td>Un monitor con dos cables</td><td>Propone usar la mejor conexión y apagar la otra. Si lo usas dividido en dos (PBP), responde que no</td></tr>
+<tr><td>Varios monitores</td><td>No los toca. Se ajustan en Configuración &gt; Pantallas</td></tr></table>
+<p>Aplicarlo automáticamente requiere GNOME 48 o posterior; en versiones anteriores solo muestra la propuesta. El fondo panorámico se usa si el escritorio mide 32:9, sea con una pantalla o con dos iguales en fila. Si cambias de monitor, ejecuta <code>pantalla</code> y después <code>fondo</code>.</p>
+
+<h2>5. Personalizar</h2>
+<table><tr><th>Qué</th><th>Dónde</th></tr>
+<tr><td>Apuntes del fondo</td><td><code>~/.local/share/gnome-setup/atajos.txt</code>, y ejecuta <code>fondo</code></td></tr>
+<tr><td>Aspecto, dock, extensiones</td><td><code>files/gnome.dconf</code>, y ejecuta <code>bash install.sh --user</code></td></tr>
+<tr><td>Kitty</td><td><code>files/kitty.conf</code>, y ejecuta <code>bash install.sh --user</code></td></tr>
+<tr><td>Zsh</td><td>Lo tuyo, en <code>~/.zshrc</code>. Los plugins, en <code>files/pre-omz.zsh</code></td></tr>
+<tr><td>Prompt</td><td><code>p10k configure</code></td></tr>
+<tr><td>Imagen de fondo</td><td><code>files/wallpaper.png</code> y <code>files/wallpaper-wide.png</code></td></tr></table>
+<div class="note"><p>Repetir el instalador vuelve a aplicar <code>files/gnome.dconf</code>. Si cambias algo desde Configuración y quieres conservarlo, llévalo también a ese archivo.</p></div>
+
+<h2>6. Qué se modifica y cómo deshacerlo</h2>
+<p>Antes de cambiar la configuración se guarda una copia en <code>~/.local/state/gnome-setup/</code>.</p>
+<ul><li><b><code>~/.zshrc</code>:</b> si ya usa Oh My Zsh, solo se añade una línea. Un <code>~/.p10k.zsh</code> existente no se toca.</li>
+<li><b><code>kitty.conf</code>:</b> se añade una línea que incluye la configuración nueva.</li>
+<li><b>GNOME:</b> se cambian los valores de <code>files/gnome.dconf</code>. Los favoritos del dock se mantienen.</li>
+<li><b>Sistema:</b> <code>/etc/systemd/zram-generator.conf</code> y <code>/etc/sysctl.d/90-gnome-setup.conf</code>.</li></ul>
+<pre>bash restore.sh</pre>
+<p>Restaura la copia más antigua, es decir, el estado original. Los cambios posteriores de GNOME, zsh y kitty se pierden, y los paquetes siguen instalados. Para quitar zram, borra los dos archivos de <code>/etc</code> y reinicia.</p>
+
+<h2>7. Si algo falla</h2>
+<table><tr><th>Problema</th><th>Solución</th></tr>
+<tr><td>No aparecen las extensiones</td><td>Cierra sesión y vuelve a entrar. Revisa también Extension Manager</td></tr>
+<tr><td>«Tiling Shell no está cargado»</td><td>Es lo mismo: falta volver a iniciar sesión</td></tr>
+<tr><td>Se ven símbolos raros en el prompt</td><td>Elige JetBrainsMono Nerd Font como fuente de esa terminal</td></tr>
+<tr><td>El monitor se ve borroso</td><td>Ejecuta <code>pantalla</code></td></tr>
+<tr><td>El fondo no encaja</td><td>Ejecuta <code>fondo</code></td></tr></table>
+
+<h2>8. Compatibilidad y pruebas</h2>
+<ul><li><b>Ubuntu 26.04 con GNOME 50:</b> instalado y en uso. También se probó la configuración con un usuario nuevo en una sesión aislada.</li>
+<li><b>Ubuntu 24.04:</b> solo se ha comprobado que los paquetes se pueden instalar; <code>fastfetch</code> no está disponible y se omite. El aspecto no se ha verificado.</li>
+<li><b>Otras distribuciones:</b> no están contempladas.</li></ul>
+<h3>Contenido del repositorio</h3>
+<table><tr><th>Ruta</th><th>Contenido</th></tr>
+<tr><td><code>install.sh</code>, <code>restore.sh</code></td><td>Instalar y deshacer</td></tr><tr><td><code>bin/</code></td><td>Los comandos <code>tiling</code>, <code>pantalla</code> y <code>fondo</code></td></tr>
+<tr><td><code>files/</code></td><td>Ajustes de GNOME, kitty, zsh, prompt, apuntes y fondos</td></tr><tr><td><code>docs/</code></td><td>Esta guía en PDF y su origen en HTML</td></tr></table>
+</body></html>

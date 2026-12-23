@@ -1,0 +1,11 @@
+# Apuntes del fondo. Edita ~/.local/share/gnome-setup/atajos.txt y ejecuta: fondo
+# [Título] abre un grupo; "teclas | descripción". Las teclas se separan con espacios.
+[Tiling]
+Super Shift T | Activar o desactivar
+Super ← ↑ ↓ → | Mover a otra zona
+Ctrl + arrastrar | Elegir zona
+Ctrl Alt + arrastrar | Ocupar varias zonas
+[Sin tiling]
+Super ← → | Media pantalla
+Super ↑ | Maximizar
+Super ↓ | Restaurar

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Vuelve al estado anterior. Sin argumentos usa la copia más antigua (la original).
+#   ./restore.sh [carpeta-de-copia]
+set -euo pipefail
+[ "$EUID" -ne 0 ] || { echo "Ejecútalo como tu usuario, sin sudo." >&2; exit 1; }
+S="$HOME/.local/state/gnome-setup"
+B="${1:-$(find "$S" -maxdepth 1 -name 'backup-*' -type d 2>/dev/null | sort | head -1)}"
+[ -n "$B" ] && [ -f "$B/gnome.dconf" ] || { echo "No encuentro ninguna copia en $S" >&2; exit 1; }
+echo "Se restaurarán los ajustes de GNOME, .zshrc, .p10k.zsh y kitty.conf desde $B"
+echo "Se perderán los cambios que hayas hecho en ellos después de esa copia."
+read -rp "¿Continuar? [s/N] " r; [[ "$r" =~ ^[sSyY]$ ]] || exit 0
+dconf reset -f /org/gnome/
+dconf load /org/gnome/ < "$B/gnome.dconf"
+for f in .zshrc .p10k.zsh .config/kitty/kitty.conf; do
+  if [ -e "$B/$f" ]; then cp -a "$B/$f" "$HOME/$f"; fi
+done
+rm -f "$HOME/.oh-my-zsh/custom/gnome-setup.zsh"
+echo "Hecho. Cierra sesión y vuelve a entrar."
+echo "Los paquetes siguen instalados. Para quitar zram:"
+echo "  sudo rm /etc/systemd/zram-generator.conf /etc/sysctl.d/90-gnome-setup.conf   (y reinicia)"

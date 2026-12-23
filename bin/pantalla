@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Busca el mejor modo del monitor de este equipo y pregunta antes de aplicarlo.
+Uso: pantalla [--ver]     (--ver solo muestra la propuesta)"""
+import shutil, subprocess, sys
+
+def read_state():
+    from gi.repository import Gio
+    return Gio.bus_get_sync(Gio.BusType.SESSION).call_sync("org.gnome.Mutter.DisplayConfig",
+        "/org/gnome/Mutter/DisplayConfig", "org.gnome.Mutter.DisplayConfig", "GetCurrentState",
+        None, None, 0, 5000, None).unpack()
+
+def plan(state):
+    """(mensajes, propuesta); la propuesta es (conector, modo, conectores que se apagan) o None."""
+    _, monitors, logical, _ = state
+    info = []
+    for spec, modes, _ in monitors:
+        ms = [m for m in modes if m[6].get("refresh-rate-mode") != "variable" and not m[6].get("is-interlaced")]
+        if not ms: continue
+        if any(m[1] == 3840 and m[2] == 2160 for m in ms):   # 4096x2160 es formato de cine
+            ms = [m for m in ms if m[1] != 4096]
+        info.append((spec, max(ms, key=lambda m: (m[1] * m[2], m[3])),
+                     next((m for m in modes if m[6].get("is-current")), None)))
+    if not info: return ["No detecto ningún monitor."], None
+    msgs = [f"{s[0]}  {s[2]}: ahora {c[0] if c else 'apagado'}, mejor modo {b[0]}" for s, b, c in info]
+    known = lambda s: s[3] not in ("", "unknown", "0x00000000", "0x01010101")
+    if len({s[1:] if known(s) else s for s, _, _ in info}) > 1:
+        return msgs + ["Hay varios monitores: ajústalos en Configuración > Pantallas para no descolocarlos."], None
+    spec, best, cur = max(info, key=lambda i: (i[1][1] * i[1][2], i[1][3]))
+    off = [s[0] for s, _, c in info if s[0] != spec[0] and c]
+    if len(info) > 1:
+        msgs.append("Es el mismo monitor conectado con varios cables. Si lo usas dividido en dos (PBP), responde que no.")
+    if not off and cur and cur[0].split("+")[0] == best[0]:
+        return msgs + ["Ya está en su mejor modo."], None
+    # La escala actual solo se conserva si no cambia la resolución
+    scale = next((l[2] for l in logical if any(m[0] == spec[0] for m in l[5])), None)
+    if not cur or cur[1:3] != best[1:3]: scale = None
+    return msgs, (spec[0], best, off, scale)
+
+def main():
+    try: msgs, p = plan(read_state())
+    except Exception as e: print("No puedo leer las pantallas:", e); return 1
+    print("\n".join(msgs))
+    if not p: return 0
+    con, best, off, scale = p
+    print(f"Propuesta: {con} a {best[1]}x{best[2]} y {best[3]:.0f} Hz" + (f"; apagar {', '.join(off)}" if off else ""))
+    if "--ver" in sys.argv: return 0
+    if not shutil.which("gdctl"):
+        print("Este GNOME no trae gdctl (hace falta el 48): ponlo en Configuración > Pantallas."); return 0
+    if not sys.stdin.isatty(): print("Para aplicarlo ejecuta: pantalla"); return 0
+    if input("¿Aplicarlo? [s/N] ").strip().lower() not in ("s", "si", "sí", "y"): return 0
+    cmd = ["gdctl", "set", "--persistent", "--logical-monitor", "--primary"]
+    if scale: cmd += ["--scale", str(scale)]
+    r = subprocess.call(cmd + ["--monitor", con, "--mode", best[0]])
+    if r == 0: print("Si GNOME pregunta, pulsa «Conservar cambios»; si no, vuelve solo a lo anterior.")
+    return r
+
+if __name__ == "__main__": sys.exit(main())

@@ -1,0 +1,92 @@
+[org/gnome/desktop/interface]
+color-scheme='prefer-dark'
+accent-color='teal'
+gtk-theme='Yaru-prussiangreen-dark'
+icon-theme='Papirus-Dark'
+cursor-theme='Bibata-Modern-Classic'
+cursor-size=24
+font-name='Inter 11'
+document-font-name='Inter 11'
+monospace-font-name='JetBrainsMono Nerd Font 11'
+font-antialiasing='grayscale'
+font-hinting='slight'
+enable-animations=true
+clock-show-weekday=true
+clock-format='24h'
+
+[org/gnome/mutter]
+center-new-windows=true
+dynamic-workspaces=true
+
+[org/gnome/shell/keybindings]
+toggle-message-tray=['<Super>m']
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-setup-tiling]
+name='Activar o desactivar tiling'
+binding='<Super><Shift>t'
+
+[org/gnome/shell/extensions/dash-to-dock]
+dock-position='BOTTOM'
+dock-fixed=false
+extend-height=false
+autohide=true
+intellihide=true
+intellihide-mode='FOCUS_APPLICATION_WINDOWS'
+require-pressure-to-show=false
+animation-time=0.15
+show-delay=0.05
+dash-max-icon-size=40
+show-trash=false
+show-mounts=false
+click-action='minimize-or-previews'
+scroll-action='cycle-windows'
+running-indicator-style='DOTS'
+apply-custom-theme=false
+custom-theme-shrink=true
+disable-overview-on-startup=true
+
+[org/gnome/shell/extensions/blur-my-shell]
+power-saver=true
+
+[org/gnome/shell/extensions/blur-my-shell/panel]
+blur=true
+static-blur=true
+
+[org/gnome/shell/extensions/blur-my-shell/overview]
+blur=true
+
+[org/gnome/shell/extensions/blur-my-shell/dash-to-dock]
+blur=true
+static-blur=true
+
+[org/gnome/shell/extensions/blur-my-shell/applications]
+blur=false
+
+[org/gnome/shell/extensions/blur-my-shell/popup]
+blur=false
+
+[org/gnome/shell/extensions/just-perfection]
+animation=4
+startup-status=0
+support-notifier-type=0
+window-demands-attention-focus=true
+
+[org/gnome/shell/extensions/caffeine]
+enable-fullscreen=true
+show-notifications=false
+
+[org/gnome/shell/extensions/clipboard-indicator]
+toggle-menu=['<Super>v']
+clear-history=@as []
+prev-entry=@as []
+next-entry=@as []
+private-mode-binding=@as []
+history-size=30
+cache-only-favorites=true
+
+[org/gnome/shell/extensions/tilingshell]
+enable-autotiling=true
+inner-gaps=uint32 8
+outer-gaps=uint32 8
+enable-window-border=true
+window-border-width=uint32 2

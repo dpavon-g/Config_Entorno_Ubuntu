@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Enciende o apaga el tiling: tiling [on|off|toggle|status]
+set -euo pipefail
+T=tilingshell@ferrarodomenico.com
+A=tiling-assistant@ubuntu.com   # ajuste a mitades de Ubuntu, usado cuando el tiling está apagado
+has() { gnome-extensions list | grep -qxF "$1"; }
+active() { gnome-extensions list --enabled | grep -qxF "$T"; }
+msg() { echo "$1"; notify-send -a Tiling -i view-grid-symbolic -h int:transient:1 "$1" 2>/dev/null || true; }
+
+has "$T" || { msg "Tiling Shell no está cargado: cierra sesión y vuelve a entrar"; exit 1; }
+cmd="${1:-toggle}"
+if [ "$cmd" = toggle ]; then if active; then cmd=off; else cmd=on; fi; fi
+# Las dos extensiones tocan los mismos ajustes de mutter: primero se apaga una y luego se enciende la otra
+case "$cmd" in
+  on)  if has "$A"; then gnome-extensions disable "$A"; sleep 0.4; fi
+       gnome-extensions enable "$T"; msg "Tiling activado" ;;
+  off) gnome-extensions disable "$T"; sleep 0.4
+       if has "$A"; then gnome-extensions enable "$A"; fi; msg "Tiling desactivado" ;;
+  status) if active; then echo on; else echo off; fi ;;
+  *) echo "Uso: tiling [on|off|toggle|status]" >&2; exit 2 ;;
+esac

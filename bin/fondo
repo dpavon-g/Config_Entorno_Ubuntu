@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Pone el fondo de gnome-setup. Si el escritorio es 32:9 (una pantalla o varias en fila) usa el panorámico."""
+import os, re, subprocess, sys
+files = os.path.expanduser("~/.local/share/gnome-setup")   # los copia install.sh
+normal, wide = (os.path.join(files, n) for n in ("wallpaper.png", "wallpaper-wide.png"))
+
+def layout():
+    """Tamaño total del escritorio, o None si no son pantallas iguales en fila (o una sola)."""
+    o = subprocess.check_output(["gdbus", "call", "--session", "--dest", "org.gnome.Mutter.DisplayConfig",
+        "--object-path", "/org/gnome/Mutter/DisplayConfig",
+        "--method", "org.gnome.Mutter.DisplayConfig.GetCurrentState"], text=True, stderr=subprocess.DEVNULL)
+    size = {}
+    for part in re.split(r"(?=\(\('[^']+', '[^']*', '[^']*', '[^']*'\), \[)", o)[1:]:
+        cur = re.search(r"\('[^']+', (\d+), (\d+), [^{]*\{[^}]*'is-current': <true>", part)
+        if cur: size[re.match(r"\(\('([^']+)'", part)[1]] = (int(cur[1]), int(cur[2]))
+    logical = re.findall(r"\((-?\d+), (-?\d+), ([\d.]+), (?:uint32 )?(\d+), (?:true|false), \[\('([^']+)'", o)
+    r = sorted((int(x), int(y), size[c][0] / float(s), size[c][1] / float(s))
+               for x, y, s, t, c in logical if t == "0" and c in size)
+    if not r or len(r) != len(logical): return None
+    if any(a[1] != b[1] or a[3] != b[3] or abs(a[0] + a[2] - b[0]) > 1 for a, b in zip(r, r[1:])): return None
+    return sum(m[2] for m in r), r[0][3]
+
+try: total = layout()
+except Exception: total = None
+span = bool(total and os.path.exists(wide) and abs(total[0] / total[1] - 32 / 9) < 0.05)
+def notes(src, dst, height):
+    """Dibuja atajos.txt en la esquina superior derecha."""
+    import cairo, gi
+    gi.require_version("Pango", "1.0"); gi.require_version("PangoCairo", "1.0")
+    from gi.repository import Pango, PangoCairo
+    img = cairo.ImageSurface.create_from_png(src); c = cairo.Context(img)
+    k = img.get_height() / height; c.scale(k, k)
+    def text(t, x, y, font, rgba, spacing=0, draw=True):
+        l = PangoCairo.create_layout(c); l.set_font_description(Pango.FontDescription(font)); l.set_text(t, -1)
+        if spacing:
+            at = Pango.AttrList(); at.insert(Pango.attr_letter_spacing_new(int(spacing * Pango.SCALE))); l.set_attributes(at)
+        w, h = l.get_pixel_size()
+        if draw: c.set_source_rgba(*rgba); c.move_to(x, y - h / 2); PangoCairo.show_layout(c, l)
+        return w
+    KEY, TXT = "Inter Display Medium 13px", "Inter Display 15px"
+    lav = (.86, .82, 1)
+    def keys(parts, x, y, draw=True):
+        for p in parts:
+            if p in ("+", "arrastrar"):
+                x += text(p, x, y, TXT, (*lav, .55), draw=draw) + 7; continue
+            tw = text(p, 0, 0, KEY, lav, draw=False); w = max(26, tw + 16)
+            if draw:
+                r, t, h = 6, y - 13, 26
+                c.new_sub_path()
+                for cx, cy, q in ((x+w-r, t+r, -1), (x+w-r, t+h-r, 0), (x+r, t+h-r, 1), (x+r, t+r, 2)):
+                    c.arc(cx, cy, r, q * 1.5708, (q + 1) * 1.5708)
+                c.close_path(); c.set_source_rgba(*lav, .07); c.fill_preserve()
+                c.set_source_rgba(*lav, .24); c.set_line_width(1); c.stroke()
+                text(p, x + (w - tw) / 2, y, KEY, (*lav, .88))
+            x += w + 6
+        return x
+    rows = [l.strip() for l in open(os.path.join(files, "atajos.txt"), encoding="utf-8") if l.strip() and l[0] != "#"]
+    pairs = [[p.strip() for p in r.split("|", 1)] for r in rows]
+    left = max((keys(p[0].split(), 0, 0, False) for p in pairs if len(p) == 2), default=0) + 22
+    right = max((text(p[1], 0, 0, TXT, lav, draw=False) for p in pairs if len(p) == 2), default=0)
+    X, y = img.get_width() / k - 80 - left - right, 92
+    col = X + left
+    for i, p in enumerate(pairs):
+        if len(p) == 1:
+            if i: y += 20
+            text(p[0].strip("[]").upper(), X, y, "Inter Display Semi-Bold 12px", (.76, .62, .95, .9), 2.5); y += 36
+        else:
+            keys(p[0].split(), X, y); text(p[1], col, y, TXT, (*lav, .68)); y += 38
+    os.makedirs(os.path.dirname(dst), exist_ok=True); img.write_to_png(dst)
+
+image = wide if span else normal
+if "--sin-notas" not in sys.argv:
+    dst = os.path.join(files, "con-notas-" + os.path.basename(image))
+    try: notes(image, dst, total[1] if span else 1080); image = dst
+    except Exception as e: print("No pude dibujar los apuntes, dejo el fondo limpio:", e, file=sys.stderr)
+def put(s, k, v): subprocess.check_call(["gsettings", "set", "org.gnome.desktop." + s, k, v])
+uri = "file://" + image
+put("background", "picture-uri", uri); put("background", "picture-uri-dark", uri)
+put("background", "picture-options", "spanned" if span else "zoom")
+put("screensaver", "picture-uri", "file://" + normal)
+print("Fondo panorámico" if span else "Fondo normal en cada pantalla", total or "")
