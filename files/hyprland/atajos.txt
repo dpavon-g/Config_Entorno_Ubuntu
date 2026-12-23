@@ -7,9 +7,11 @@ Super Ctrl ← → | Más estrecha / más ancha
 Super F | Ocupar todo
 Super G | Dejar flotante
 Super I | Al lado / debajo
-Super H | Guardar
-Super Shift H | Ver las guardadas
 Super Q | Cerrar
+[Minimizar]
+Super H | Minimizar
+Super Shift H | Ver las minimizadas
+Super Shift 1 – 9 | Devolver a un escritorio
 [Escritorios]
 Super 1 – 9 | Ir a otro
 Super Shift 1 – 9 | Llevar la ventana
