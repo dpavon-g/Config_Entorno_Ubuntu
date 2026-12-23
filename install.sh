@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# gnome-setup: escritorio GNOME + zsh, repetible en cualquier Ubuntu con GNOME 45 o posterior.
+# gnome-setup: escritorio GNOME, sesión opcional de Hyprland con tiling y zsh, repetible en cualquier Ubuntu con GNOME 45 o posterior.
 #   ./install.sh              todo (pide sudo para los paquetes)
 #   ./install.sh --system     solo paquetes, zram y pantalla de inicio de sesión (root)
 #   ./install.sh --user       solo la configuración del usuario (sin sudo)

@@ -88,6 +88,9 @@ def notes(src, dst, height):
     apps = ["|".join(l.split("|", 2)[:2]) for l in lines("apps.conf")]
     rows = lines("atajos-hyprland.txt") if HYPR else lines("atajos.txt") + (["[Programas]"] + apps if apps else [])
     pairs = [[p.strip() for p in r.split("|", 1)] for r in rows]
+    end = 92 + sum(38 if len(p) == 2 else 56 for p in pairs)
+    if end > height - 40:   # en pantallas bajas se encoge para que quepa entera
+        z = (height - 40) / end; c.scale(z, z); k *= z
     left = max((keys(p[0].split(), 0, 0, False) for p in pairs if len(p) == 2), default=0) + 22
     right = max((text(p[1], 0, 0, TXT, lav, draw=False) for p in pairs if len(p) == 2), default=0)
     X, y = img.get_width() / k - 80 - left - right, 92
@@ -109,7 +112,10 @@ if HYPR:
         try: notes(image, dst, total[1] if total else 1080); image = dst
         except Exception as e: print("No pude dibujar los apuntes, dejo el fondo limpio:", e, file=sys.stderr)
     subprocess.call(["pkill", "-x", "-U", str(os.getuid()), "swaybg"])
-    os.execvp("swaybg", ["swaybg", "-m", "fill", "-i", image])
+    # Suelto, para que no ocupe la terminal ni se cierre con ella
+    subprocess.Popen(["swaybg", "-m", "fill", "-i", image], start_new_session=True,
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    sys.exit()
 if "--sin-notas" not in sys.argv:
     dst = os.path.join(files, "con-notas-" + os.path.basename(image))
     try:

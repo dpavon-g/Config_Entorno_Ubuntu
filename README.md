@@ -1,65 +1,105 @@
 # Config_Entorno_Ubuntu
 
-Escritorio GNOME y zsh listos para usar en Ubuntu. Hecho y probado en 26.04 (GNOME 50).
+Dos escritorios con el mismo aspecto para Ubuntu, y una terminal con zsh lista para usar. Al iniciar sesión eliges cuál abrir:
 
-![Escritorio](docs/escritorio.png)
+- **GNOME**: el escritorio de Ubuntu, con dock y ventanas normales.
+- **Hyprland** (opcional): tiling. Las ventanas se reparten solas la pantalla y se manejan con el teclado.
 
-**[Guía completa en PDF](docs/Guia_Entorno_Ubuntu.pdf)**: todo lo que incluye, atajos, personalización y problemas frecuentes.
+Hecho y en uso en Ubuntu 26.04 (GNOME 50, Hyprland 0.53).
+
+| Hyprland | GNOME |
+|---|---|
+| ![Hyprland con tres ventanas repartidas](docs/hyprland.png) | ![Escritorio GNOME](docs/gnome.png) |
+
+**[Guía completa en PDF](docs/Guia_Entorno_Ubuntu.pdf)**: los dos entornos, todos los atajos, personalización y problemas frecuentes.
 
 ## Instalar
 
-1. Abre una terminal **dentro del escritorio GNOME**.
-2. Ejecuta, sin sudo:
+Abre una terminal **dentro del escritorio GNOME** y ejecuta, sin sudo:
 
-       git clone https://github.com/dpavon-g/Config_Entorno_Ubuntu.git
-       cd Config_Entorno_Ubuntu
-       bash install.sh
+    git clone https://github.com/dpavon-g/Config_Entorno_Ubuntu.git
+    cd Config_Entorno_Ubuntu
+    bash install.sh --hyprland
 
-3. Cierra sesión y vuelve a entrar.
+Para instalar solo GNOME, quita `--hyprland`; puedes añadirlo más adelante con el mismo comando.
+Al terminar, cierra sesión y vuelve a entrar.
 
-Necesita internet. Se puede repetir sin duplicar nada, y al terminar la carpeta se puede mover o borrar
+Necesita internet. Se puede repetir sin duplicar nada, y después la carpeta se puede mover o borrar
 (consérvala si quieres poder usar `restore.sh`). Si el equipo no tenía GNOME, ejecuta antes
-`bash install.sh --system`, reinicia, y después `bash install.sh`.
+`bash install.sh --system`, reinicia, y después el comando de arriba.
 
-## La pantalla
+## Elegir escritorio
 
-No se copia la resolución de ningún equipo. El instalador mira el monitor conectado, propone su resolución y
-frecuencia más altas y **pregunta antes de cambiar nada**.
+En la pantalla de inicio de sesión, pulsa tu usuario y después el **engranaje** de abajo a la derecha:
 
-- Un monitor conectado con dos cables: propone usar solo el mejor y apagar el otro. Si lo usas dividido en dos, di que no.
-- Varios monitores distintos: no los toca; se ajustan en Configuración > Pantallas.
-- Si cambias de monitor: ejecuta `pantalla` y después `fondo`.
+- **Ubuntu** abre GNOME.
+- **Hyprland** abre el escritorio con tiling. Si sale también «Hyprland (uwsm-managed)», no la uses.
 
-## Comandos y atajos
+Se recuerda la última elección. Los programas y archivos son los mismos en los dos.
 
-| | |
+## Atajos
+
+Salen dibujados en el fondo de cada escritorio.
+
+| Iguales en los dos | |
 |---|---|
-| Super+← → / ↑ / ↓ | Media pantalla / maximizar / restaurar |
-| Super+H / Q / Alt+Tab | Minimizar / cerrar / cambiar de ventana |
+| Super | Buscar y abrir programas |
 | Super+Enter | Claude Code con sudo (pide la contraseña; hay que tenerlo instalado) |
 | Super+Shift+Enter / Super+E / Super+B | Terminal / archivos / navegador |
-| `atajos poner "Super C" "VS Code" code` | Añadir un atajo (`atajos editar`, `ver` y `quitar`) |
-| `pantalla` | Buscar el mejor modo del monitor (`--ver` solo lo muestra) |
-| `fondo` | Volver a poner el fondo (`--sin-notas` lo deja limpio) |
-| Super+V / Super+M | Portapapeles / notificaciones |
-| Tab, Ctrl+R, Ctrl+T (terminal) | Autocompletar, historial y archivos, con búsqueda |
-| Esc Esc (terminal) | Añadir sudo al comando |
+| Super+Q / Super+H / Alt+Tab | Cerrar / minimizar / cambiar de ventana |
+| Super+V / Super+L | Portapapeles / bloquear |
+
+| Hyprland | |
+|---|---|
+| Super+flechas | Ir a la ventana de ese lado |
+| Super+Shift+flechas | Moverla de sitio |
+| Super+Ctrl+flechas | Cambiar su tamaño |
+| Super+arrastrar, con el botón izquierdo o el derecho | Mover la ventana / cambiar su tamaño |
+| Super+F / Super+G / Super+I | Ocupar todo / dejarla flotante / al lado o debajo |
+| Super+1…9 | Ir a otro escritorio. Con Shift, lleva la ventana |
+| Super+Shift+H | Ver las minimizadas |
+| Super+N / Super+Space | Avisos / idioma del teclado |
+| Super+Shift+S / Super+Shift+E | Captura de una zona / salir o apagar |
+
+| GNOME | |
+|---|---|
+| Super+← → | Media pantalla |
+| Super+↑ / Super+↓ | Maximizar / restaurar |
+| Super+M | Notificaciones |
+
+| Terminal | |
+|---|---|
+| Tab, Ctrl+R, Ctrl+T | Autocompletar, historial y archivos, con búsqueda |
+| Esc Esc | Añadir sudo al comando |
 | `z nombre` | Saltar a una carpeta visitada |
-
-## Tiling (opcional)
-
-`bash install.sh --hyprland` añade una sesión aparte con Hyprland, con el mismo aspecto. Se elige con el engranaje al iniciar
-sesión y sus atajos salen en el fondo. GNOME se queda sin tiling.
 
 ## Personalizar
 
-- Apuntes del fondo: edita `~/.local/share/gnome-setup/atajos.txt` y ejecuta `fondo`. Para los equipos nuevos, `files/atajos.txt`.
-- Aspecto, dock y extensiones: `files/gnome.dconf`, y repite `bash install.sh --user`.
-- Inicio de sesión: `files/login.dconf`, y repite `bash install.sh --system`.
-- Fondo: `files/wallpaper.png` (16:9) y `files/wallpaper-wide.png` (32:9).
+| | Hyprland | GNOME |
+|---|---|---|
+| Pantalla | `monitor = …` en `~/.config/hypr/local.conf` | `pantalla`, y después `fondo` |
+| Añadir un atajo | `bind = SUPER, T, exec, programa` en `local.conf` | `atajos poner "Super C" "VS Code" code` |
+| Lista del fondo | `~/.local/share/gnome-setup/atajos-hyprland.txt`, y `fondo` | `~/.local/share/gnome-setup/atajos.txt`, y `fondo` |
+| Aspecto | `files/hyprland/`, y `bash install.sh --user --hyprland` | `files/gnome.dconf`, y `bash install.sh --user` |
+
+Tus cambios de Hyprland van en `~/.config/hypr/local.conf`: es el único archivo suyo que el instalador nunca sobrescribe.
+En GNOME, el instalador propone la mejor resolución del monitor y pregunta antes de cambiarla. En Hyprland se usa la más alta.
 
 ## Opciones y deshacer
 
-- `--system` solo paquetes, zram e inicio de sesión, `--user` solo configuración, `--no-zram` sin swap comprimida.
-- `--hyprland` añade una segunda sesión con tiling (Hyprland), que se elige con el engranaje al iniciar sesión. Lo propio de cada equipo va en `~/.config/hypr/local.conf`.
-- `bash restore.sh` vuelve al estado anterior (copias en `~/.local/state/gnome-setup/`). Los paquetes se quedan.
+| Opción | Qué hace |
+|---|---|
+| `--hyprland` | Añade la sesión de Hyprland |
+| `--system` | Solo paquetes, zram e inicio de sesión |
+| `--user` | Solo la configuración de tu usuario |
+| `--no-zram` | Sin swap comprimida |
+
+`bash restore.sh` devuelve GNOME, zsh y kitty a su estado anterior y muestra cómo quitar lo demás, Hyprland incluido.
+Las copias se guardan en `~/.local/state/gnome-setup/`.
+
+## Si algo falla
+
+- **Hyprland no arranca:** elige **Ubuntu** en el engranaje. GNOME no depende de él.
+- **No sale la barra de Hyprland:** ejecuta `hyprctl dispatch exec '~/.config/hypr/inicio.sh'`.
+- **Aviso de «problema del sistema» tras salir de Hyprland:** es un fallo suyo al cerrarse, cuando ya ha terminado. No impide volver a entrar.
+- **NVIDIA:** aquí se usa con una, pero Hyprland no le da soporte oficial.
