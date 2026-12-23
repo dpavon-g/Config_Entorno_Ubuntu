@@ -1,0 +1,31 @@
+{
+  "layer": "top",
+  "height": 36,
+  "modules-left": ["hyprland/workspaces", "hyprland/window"],
+  "modules-center": ["clock"],
+  "modules-right": ["mpris", "tray", "hyprland/language", "pulseaudio", "custom/avisos", "custom/salir"],
+  "hyprland/workspaces": { "persistent-workspaces": { "*": 4 } },
+  "hyprland/window": { "max-length": 60 },
+  "hyprland/language": { "format-en": "US", "format-es": "ES", "on-click": "hyprctl switchxkblayout all next", "tooltip": false },
+  "mpris": {
+    "format": "{status_icon}  {dynamic}", "dynamic-order": ["title", "artist"], "dynamic-len": 42,
+    "status-icons": { "playing": "󰏤", "paused": "󰐊" }, "tooltip-format": "{title}\n{artist}"
+  },
+  "clock": {
+    "format": "{:L%a %d %b   %H:%M}", "tooltip-format": "{calendar}",
+    "calendar": { "format": { "today": "<span color='#4fc4c4'><b>{}</b></span>" } },
+    "actions": { "on-scroll-up": "shift_down", "on-scroll-down": "shift_up" }
+  },
+  "pulseaudio": {
+    "format": "{icon}  {volume}%", "format-muted": "󰝟  silencio",
+    "format-icons": ["󰕿", "󰖀", "󰕾"], "scroll-step": 2,
+    "on-click": "pavucontrol", "on-click-right": "swayosd-client --output-volume mute-toggle"
+  },
+  "tray": { "icon-size": 18, "spacing": 10 },
+  "custom/avisos": {
+    "exec": "until busctl --user status org.erikreider.swaync.cc >/dev/null 2>&1; do sleep 0.2; done; swaync-client -swb", "return-type": "json", "format": "{icon}", "tooltip": false,
+    "format-icons": { "notification": "󱅫", "none": "󰂚", "dnd-notification": "󰂛", "dnd-none": "󰂛" },
+    "on-click": "swaync-client -t -sw", "on-click-right": "swaync-client -d -sw"
+  },
+  "custom/salir": { "format": "󰐥", "tooltip-format": "Salir", "on-click": "~/.config/hypr/salir.sh" }
+}

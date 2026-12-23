@@ -1,7 +1,0 @@
-{
-  "uuid": "colocar-ventanas@gnome-setup",
-  "name": "Colocar ventanas (PaperWM)",
-  "description": "Mueve cada ventana sin arrastrar a las demás mientras quepan en pantalla, y evita una caída de GNOME Shell al cerrar ventanas.",
-  "shell-version": ["45", "46", "47", "48", "49", "50"],
-  "version": 1
-}

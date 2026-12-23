@@ -2,8 +2,9 @@
 """Pone el fondo de gnome-setup. Si el escritorio es 32:9 (una pantalla o varias en fila) usa el panorámico.
   fondo               lo coloca según las pantallas de ahora
   fondo --sin-notas   sin los apuntes
-  fondo --vigilar     se queda en marcha y lo recoloca cuando cambian las pantallas"""
-import glob, hashlib, os, re, subprocess, sys
+  fondo --vigilar     se queda en marcha y lo recoloca cuando cambian las pantallas
+  fondo --hyprland    lo mismo que fondo, para la sesión de Hyprland"""
+import glob, hashlib, json, os, re, subprocess, sys
 
 if "--vigilar" in sys.argv:
     from gi.repository import Gio, GLib
@@ -26,8 +27,13 @@ if "--vigilar" in sys.argv:
 files = os.path.expanduser("~/.local/share/gnome-setup")   # los copia install.sh
 normal, wide = (os.path.join(files, n) for n in ("wallpaper.png", "wallpaper-wide.png"))
 
+HYPR = "--hyprland" in sys.argv or "HYPRLAND_INSTANCE_SIGNATURE" in os.environ
+
 def layout():
     """Tamaño total del escritorio, o None si no son pantallas iguales en fila (o una sola)."""
+    if HYPR:   # cada pantalla lleva su propio fondo: basta con la primera
+        m = json.loads(subprocess.check_output(["hyprctl", "monitors", "-j"]))[0]
+        return m["width"] / m["scale"], m["height"] / m["scale"]
     o = subprocess.check_output(["gdbus", "call", "--session", "--dest", "org.gnome.Mutter.DisplayConfig",
         "--object-path", "/org/gnome/Mutter/DisplayConfig",
         "--method", "org.gnome.Mutter.DisplayConfig.GetCurrentState"], text=True, stderr=subprocess.DEVNULL)
@@ -80,7 +86,7 @@ def notes(src, dst, height):
         f = os.path.join(files, name)
         return [l.strip() for l in open(f, encoding="utf-8") if l.strip() and l[0] != "#"] if os.path.exists(f) else []
     apps = ["|".join(l.split("|", 2)[:2]) for l in lines("apps.conf")]
-    rows = lines("atajos.txt") + (["[Programas]"] + apps if apps else [])
+    rows = lines("atajos-hyprland.txt") if HYPR else lines("atajos.txt") + (["[Programas]"] + apps if apps else [])
     pairs = [[p.strip() for p in r.split("|", 1)] for r in rows]
     left = max((keys(p[0].split(), 0, 0, False) for p in pairs if len(p) == 2), default=0) + 22
     right = max((text(p[1], 0, 0, TXT, lav, draw=False) for p in pairs if len(p) == 2), default=0)
@@ -95,6 +101,15 @@ def notes(src, dst, height):
     os.makedirs(os.path.dirname(dst), exist_ok=True); img.write_to_png(dst)
 
 image = wide if span else normal
+if HYPR:
+    import shutil
+    shutil.copyfile(image, os.path.join(files, "wallpaper-hyprland.png"))   # limpio, para el bloqueo
+    if "--sin-notas" not in sys.argv:
+        dst = os.path.join(files, "hyprland-con-notas.png")
+        try: notes(image, dst, total[1] if total else 1080); image = dst
+        except Exception as e: print("No pude dibujar los apuntes, dejo el fondo limpio:", e, file=sys.stderr)
+    subprocess.call(["pkill", "-x", "-U", str(os.getuid()), "swaybg"])
+    os.execvp("swaybg", ["swaybg", "-m", "fill", "-i", image])
 if "--sin-notas" not in sys.argv:
     dst = os.path.join(files, "con-notas-" + os.path.basename(image))
     try:
@@ -110,13 +125,4 @@ put("background", "picture-options", "spanned" if span else "zoom")
 for old in glob.glob(os.path.join(glob.escape(files), "con-notas-*.png")):   # versiones anteriores
     if old != image: os.remove(old)
 put("screensaver", "picture-uri", "file://" + normal)
-# Ancho con el que PaperWM abre las ventanas: un tercio en ultraanchas, la mitad en el resto
-W = "/org/gnome/shell/extensions/paperwm/winprops"
-ours = {p: "['{\"wm_class\":\"*\",\"preferredWidth\":\"%s\"}']" % p for p in ("33.33%", "50%")}
-try:
-    now = subprocess.check_output(["dconf", "read", W], text=True).strip()
-    want = ours["33.33%" if span else "50%"]
-    if now != want and now in ("", "@as []", *ours.values()):   # si lo has personalizado, se respeta
-        subprocess.check_call(["dconf", "write", W, want])
-except (OSError, subprocess.CalledProcessError): pass
 print("Fondo panorámico" if span else "Fondo normal en cada pantalla", total or "")

@@ -1,0 +1,28 @@
+# Apuntes del fondo en Hyprland. Edita ~/.local/share/gnome-setup/atajos-hyprland.txt y ejecuta: fondo --hyprland
+[Ventanas]
+Alt Tab | Cambiar de ventana
+Super ← → ↑ ↓ | Ir a la de ese lado
+Super Shift ← → | Mover de sitio
+Super Ctrl ← → | Más estrecha / más ancha
+Super F | Ocupar todo
+Super G | Dejar flotante
+Super I | Al lado / debajo
+Super H | Guardar
+Super Shift H | Ver las guardadas
+Super Q | Cerrar
+[Escritorios]
+Super 1 – 9 | Ir a otro
+Super Shift 1 – 9 | Llevar la ventana
+[Programas]
+Super | Buscar y abrir
+Super Enter | Claude
+Super Shift Enter | Terminal
+Super E | Archivos
+Super B | Navegador
+[Sistema]
+Super Space | Idioma del teclado
+Super V | Portapapeles
+Super N | Avisos
+Super Shift S | Captura
+Super L | Bloquear
+Super Shift E | Salir o apagar

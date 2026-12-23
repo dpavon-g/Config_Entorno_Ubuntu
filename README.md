@@ -34,13 +34,8 @@ frecuencia más altas y **pregunta antes de cambiar nada**.
 
 | | |
 |---|---|
-| Super+Shift+T, `tiling on`, `tiling off` | Activar o desactivar el tiling |
-| Super+← → | Cambiar de ventana |
-| Super+Ctrl+← →, o arrastrar el borde | Más estrecha / más ancha |
-| Super+R / F | Alternar anchos / todo el ancho |
-| Super+Shift+← → / Super+C | Mover solo esa ventana, hasta la siguiente o el borde / centrar |
-| Super+I / O | Apilar la de la derecha / sacar de la pila |
-| Super+G / H / Q | Flotante / minimizar / cerrar |
+| Super+← → / ↑ / ↓ | Media pantalla / maximizar / restaurar |
+| Super+H / Q / Alt+Tab | Minimizar / cerrar / cambiar de ventana |
 | Super+Enter | Claude Code con sudo (pide la contraseña; hay que tenerlo instalado) |
 | Super+Shift+Enter / Super+E / Super+B | Terminal / archivos / navegador |
 | `atajos poner "Super C" "VS Code" code` | Añadir un atajo (`atajos editar`, `ver` y `quitar`) |
@@ -51,7 +46,10 @@ frecuencia más altas y **pregunta antes de cambiar nada**.
 | Esc Esc (terminal) | Añadir sudo al comando |
 | `z nombre` | Saltar a una carpeta visitada |
 
-El tiling (PaperWM) arranca encendido: las ventanas van en fila, cada una con su ancho.
+## Tiling (opcional)
+
+`bash install.sh --hyprland` añade una sesión aparte con Hyprland, con el mismo aspecto. Se elige con el engranaje al iniciar
+sesión y sus atajos salen en el fondo. GNOME se queda sin tiling.
 
 ## Personalizar
 
@@ -63,4 +61,5 @@ El tiling (PaperWM) arranca encendido: las ventanas van en fila, cada una con su
 ## Opciones y deshacer
 
 - `--system` solo paquetes, zram e inicio de sesión, `--user` solo configuración, `--no-zram` sin swap comprimida.
+- `--hyprland` añade una segunda sesión con tiling (Hyprland), que se elige con el engranaje al iniciar sesión. Lo propio de cada equipo va en `~/.config/hypr/local.conf`.
 - `bash restore.sh` vuelve al estado anterior (copias en `~/.local/state/gnome-setup/`). Los paquetes se quedan.

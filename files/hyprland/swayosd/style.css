@@ -1,0 +1,6 @@
+window#osd { border-radius: 999px; border: 1px solid rgba(220, 210, 255, 0.16); background: rgba(18, 18, 49, 0.9); }
+window#osd #container { margin: 14px 18px; }
+window#osd image, window#osd label { color: #ece6ff; }
+window#osd progressbar { min-height: 6px; border-radius: 999px; background: transparent; border: none; }
+window#osd trough { min-height: inherit; border-radius: inherit; border: none; background: rgba(220, 210, 255, 0.2); }
+window#osd progress { min-height: inherit; border-radius: inherit; border: none; background: #4fc4c4; }

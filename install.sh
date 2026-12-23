@@ -3,16 +3,17 @@
 #   ./install.sh              todo (pide sudo para los paquetes)
 #   ./install.sh --system     solo paquetes, zram y pantalla de inicio de sesión (root)
 #   ./install.sh --user       solo la configuración del usuario (sin sudo)
-#   Opción: --no-zram
+#   Opciones: --no-zram, --hyprland (añade una sesión con tiling, aparte de GNOME)
 set -euo pipefail
 
 DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 STATE="$HOME/.local/state/gnome-setup"
-DO_SYSTEM=1 DO_USER=1 ZRAM=1
+DO_SYSTEM=1 DO_USER=1 ZRAM=1 HYPR=0
 for a in "$@"; do case "$a" in
   --system) DO_USER=0 ;;
   --user) DO_SYSTEM=0 ;;
   --no-zram) ZRAM=0 ;;
+  --hyprland) HYPR=1 ;;
   -h|--help) sed -n '2,6p' "$0"; exit 0 ;;
   *) echo "Opción desconocida: $a" >&2; exit 2 ;;
 esac; done
@@ -31,10 +32,11 @@ PACKAGES=(zsh git curl unzip xz-utils python3 python3-gi-cairo gir1.2-pango-1.0 
   papirus-icon-theme bibata-cursor-theme fonts-inter
   eza bat fzf zoxide fd-find ripgrep btop fastfetch)
 
+HYPR_PACKAGES=(hyprland hyprlock hypridle hyprpolkitagent xdg-desktop-portal-hyprland waybar fuzzel
+  sway-notification-center swayosd blueman hyprland-qtutils swaybg grim slurp wl-clipboard cliphist playerctl pavucontrol network-manager-gnome)
+
 EXTENSIONS=(blur-my-shell@aunetx just-perfection-desktop@just-perfection
-  caffeine@patapon.info clipboard-indicator@tudmotu.com
-  paperwm@paperwm.github.com)
-TILING=paperwm@paperwm.github.com
+  caffeine@patapon.info clipboard-indicator@tudmotu.com)
 
 # ---------------------------------------------------------------- sistema
 system_setup() {
@@ -71,6 +73,40 @@ Z
     root systemctl daemon-reload
     root systemctl restart systemd-zram-setup@zram0.service || warn "zram quedará activo al reiniciar."
     root sysctl -q -p /etc/sysctl.d/90-gnome-setup.conf
+  fi
+}
+
+# Sesión de Hyprland: se elige con el engranaje al iniciar sesión. GNOME no cambia
+hypr_system() {
+  say "Hyprland"
+  if [ -z "$(apt-cache policy hyprland | grep 'Candid' | grep -v '(')" ]; then warn "Este Ubuntu no trae Hyprland; lo omito."; return; fi
+  root env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l \
+    apt-get install -y -q --no-remove --no-install-recommends "${HYPR_PACKAGES[@]}"
+  # Ubuntu los arranca en todos los escritorios; aquí los lanza solo Hyprland
+  root systemctl --global disable waybar.service swaync.service hypridle.service hyprpolkitagent.service blueman-applet.service 2>/dev/null || true
+  root systemctl disable --now swayosd-libinput-backend.service 2>/dev/null || true   # leería todo el teclado; no hace falta
+}
+hypr_user() {
+  command -v Hyprland >/dev/null || { warn "Hyprland no está instalado: ejecuta antes ./install.sh --system --hyprland"; return; }
+  say "Configuración de Hyprland"
+  local c="${XDG_CONFIG_HOME:-$HOME/.config}" sh="$HOME/.local/share/gnome-setup" d f b
+  b="$STATE/hyprland-antes-$(date +%Y%m%d-%H%M%S)"
+  mkdir -p "$sh" "$HOME/.local/bin"
+  for d in hypr waybar fuzzel swaync swayosd xdg-desktop-portal; do
+    if [ -d "$c/$d" ]; then mkdir -p "$b"; cp -a "$c/$d" "$b/"; fi
+    mkdir -p "$c/$d"
+    for f in "$DIR/files/hyprland/$d"/*; do install -m "$([ -x "$f" ] && echo 755 || echo 644)" "$f" "$c/$d/"; done
+  done
+  install -m 755 "$DIR/bin/fondo" "$DIR/bin/claude-sudo" "$HOME/.local/bin/"
+  mkdir -p "$HOME/.config/autostart"   # el Bluetooth de Hyprland no debe aparecer en GNOME
+  printf '[Desktop Entry]\nType=Application\nName=Blueman\nExec=blueman-applet\nHidden=true\n' > "$HOME/.config/autostart/blueman.desktop"
+  # Recibir archivos por Bluetooth se queda esperando a un servicio y falla; el resto no lo necesita
+  gsettings set org.blueman.general plugin-list "['!TransferService']" 2>/dev/null || true
+  install -m 644 "$DIR"/files/wallpaper*.png "$sh/"
+  [ -f "$sh/atajos-hyprland.txt" ] || install -m 644 "$DIR/files/hyprland/atajos.txt" "$sh/atajos-hyprland.txt"
+  if [ ! -f "$c/hypr/local.conf" ]; then
+    { echo "# Ajustes de este equipo. Pantalla: monitor = NOMBRE, 2560x1440@144, 0x0, 1   (nombres: hyprctl monitors)"
+      if [ -e /proc/driver/nvidia/version ]; then echo "env = __GLX_VENDOR_LIBRARY_NAME,nvidia"; fi; } > "$c/hypr/local.conf"
   fi
 }
 
@@ -131,63 +167,44 @@ print("https://extensions.gnome.org/download-extension/%s.shell-extension.zip?ve
     else warn "No pude instalar $u"; fi
   done
   rm -rf "$t"
-  # Complemento propio para PaperWM
-  u=colocar-ventanas@gnome-setup
-  if [[ " ${READY[*]} " == *" $TILING "* ]]; then
-    mkdir -p "$HOME/.local/share/gnome-shell/extensions/$u"
-    install -m 644 "$DIR/files/$u"/* "$HOME/.local/share/gnome-shell/extensions/$u/"
-    READY+=("$u"); echo "  ok  $u"
-  fi
 }
 
 desktop() {
   say "Aspecto y ajustes de GNOME"
+  if grep -qs 'Activar o desactivar' "$HOME/.local/share/gnome-setup/atajos.txt"; then   # apuntes del tiling antiguo
+    mv "$HOME/.local/share/gnome-setup/atajos.txt" "$HOME/.local/share/gnome-setup/atajos.txt.antes"
+  fi
+  python3 -I "$DIR/files/quitar-tiling-antiguo.py"
   dconf load / < "$DIR/files/gnome.dconf"
 
   # Se copia todo a la carpeta personal: después, esta carpeta se puede mover o borrar
   local sh="$HOME/.local/share/gnome-setup" b
   mkdir -p "$HOME/.local/bin" "$sh"
-  for b in tiling fondo pantalla atajos claude-sudo; do install -m 755 "$DIR/bin/$b" "$HOME/.local/bin/$b"; done
+  for b in fondo pantalla atajos claude-sudo; do install -m 755 "$DIR/bin/$b" "$HOME/.local/bin/$b"; done
   install -m 644 "$DIR"/files/wallpaper*.png "$sh/"
   for b in atajos.txt apps.conf; do   # si ya los has personalizado, se respetan
     [ -f "$sh/$b" ] || install -m 644 "$DIR/files/$b" "$sh/$b"
   done
 
   # Listas: se añade a lo que ya haya, sin pisarlo
-  python3 -I - "$TILING" "${READY[@]}" <<'P'
+  python3 -I - "${READY[@]}" <<'P'
 import ast, subprocess, sys
 def get(s, k):
     o = subprocess.check_output(["gsettings", "get", s, k], text=True).strip()
     return ast.literal_eval(o.removeprefix("@as "))
 def put(s, k, v): subprocess.check_call(["gsettings", "set", s, k, str(v)])
-tiling, ready = sys.argv[1], sys.argv[2:]
+ready = sys.argv[1:]
 sh = "org.gnome.shell"
 on = get(sh, "enabled-extensions")
 off = [u for u in get(sh, "disabled-extensions") if u not in ready]
-if tiling in ready:   # arranca con el tiling encendido
-    rivals = ["tiling-assistant@ubuntu.com", "tilingshell@ferrarodomenico.com", "mantel@jith.github.io"]
-    on = [u for u in on if u not in rivals]
-    off += [u for u in rivals[:1] if u not in off]
-    for s, k in (("mutter", "toggle-tiled-left"), ("mutter", "toggle-tiled-right"), ("desktop.wm", "maximize"), ("desktop.wm", "unmaximize")):
-        put(f"org.gnome.{s}.keybindings", k, [])
 put(sh, "enabled-extensions", on + [u for u in ready if u not in on])
 put(sh, "disabled-extensions", off)
-mk = "org.gnome.settings-daemon.plugins.media-keys"
-p = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-setup-tiling/"
-ks = get(mk, "custom-keybindings")
-if p not in ks: put(mk, "custom-keybindings", ks + [p])
 P
   gsettings set org.gnome.shell disable-user-extensions false
 
-  dconf write /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-setup-tiling/command \
-    "'$HOME/.local/bin/tiling toggle'"
   mkdir -p "$HOME/.config/autostart"
   printf '[Desktop Entry]\nType=Application\nName=Fondo según la pantalla\nExec=%s --vigilar\nNoDisplay=true\n' \
     "$HOME/.local/bin/fondo" > "$HOME/.config/autostart/gnome-setup-fondo.desktop"
-  if [[ " ${READY[*]} " == *" $TILING "* ]]; then
-    printf '[Desktop Entry]\nType=Application\nName=Tiling al iniciar\nExec=%s on --silencio\nNoDisplay=true\n' \
-      "$HOME/.local/bin/tiling" > "$HOME/.config/autostart/gnome-setup-tiling.desktop"
-  fi
 }
 
 terminal() {
@@ -253,9 +270,8 @@ user_setup() {
   python3 "$HOME/.local/bin/atajos" --sin-fondo || warn "Revisa los atajos con: atajos editar"
   python3 "$HOME/.local/bin/fondo" || warn "No pude poner el fondo; ejecuta 'fondo' dentro de GNOME."
   say "Listo. Cierra sesión y vuelve a entrar para cargar las extensiones."
-  echo "    Tiling: Super+Shift+T, o el comando 'tiling on|off'"
   echo "    Deshacer: $DIR/restore.sh"
 }
 
-if [ "$DO_SYSTEM" = 1 ]; then system_setup; login_screen; fi
-if [ "$DO_USER" = 1 ]; then user_setup; fi
+if [ "$DO_SYSTEM" = 1 ]; then system_setup; login_screen; if [ "$HYPR" = 1 ]; then hypr_system; fi; fi
+if [ "$DO_USER" = 1 ]; then user_setup; if [ "$HYPR" = 1 ]; then hypr_user; fi; fi

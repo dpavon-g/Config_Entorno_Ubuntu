@@ -14,7 +14,7 @@ pre{background:#17152f;color:#e9e4ff;padding:3.5mm 4.5mm;border-radius:2mm;font:
 kbd{font:500 8.6pt Inter;border:1px solid #b9add9;border-radius:1.2mm;padding:.2mm 1.6mm;background:#f8f6fd}
 .note{border-left:3px solid #8b74c4;background:#f6f3fc;padding:2.5mm 4mm;margin:3mm 0 4mm;break-inside:avoid}.note p{margin:0}
 </style></head><body>
-<section class="cover"><h1>Entorno Ubuntu</h1><p>GNOME cuidado y ligero, terminal con zsh y tiling que se apaga cuando no lo quieres. Qué incluye, cómo instalarlo y cómo usarlo.</p>
+<section class="cover"><h1>Entorno Ubuntu</h1><p>GNOME cuidado y ligero, terminal con zsh y, si quieres, una segunda sesión con tiling. Qué incluye, cómo instalarlo y cómo usarlo.</p>
 <img src="escritorio.png"><small>github.com/dpavon-g/Config_Entorno_Ubuntu · Diciembre de 2026 · Hecho en Ubuntu 26.04 con GNOME 50</small></section>
 
 <h2 class="first">1. Instalación</h2>
@@ -26,30 +26,20 @@ bash install.sh</pre>
 <p>No uses <code>sudo</code> con el instalador: pide la contraseña cuando la necesita. Al terminar, <b>cierra sesión y vuelve a entrar</b> para que se carguen las extensiones.</p>
 <p>Si el equipo no tiene GNOME, ejecuta primero <code>bash install.sh --system</code>, reinicia y después <code>bash install.sh</code>.</p>
 <table><tr><th>Opción</th><th>Qué hace</th></tr>
-<tr><td><code>--system</code></td><td>Solo paquetes, zram y pantalla de inicio de sesión</td></tr><tr><td><code>--user</code></td><td>Solo la configuración de tu usuario, sin sudo</td></tr><tr><td><code>--no-zram</code></td><td>Instala sin la swap comprimida</td></tr></table>
+<tr><td><code>--system</code></td><td>Solo paquetes, zram y pantalla de inicio de sesión</td></tr><tr><td><code>--user</code></td><td>Solo la configuración de tu usuario, sin sudo</td></tr><tr><td><code>--no-zram</code></td><td>Instala sin la swap comprimida</td></tr><tr><td><code>--hyprland</code></td><td>Añade una segunda sesión con tiling (Hyprland), que se elige con el engranaje al iniciar sesión</td></tr></table>
 <p>Se puede repetir las veces que haga falta: actualiza lo que ya existe sin duplicarlo.</p>
 
 <h2>2. Atajos y comandos</h2>
 <h3>Ventanas y escritorio</h3>
-<p>El tiling arranca encendido. Las ventanas se colocan en fila, cada una con su propio ancho; si no caben, la fila se desliza hacia la que estás usando.</p>
 <table><tr><th>Atajo</th><th>Acción</th></tr>
-<tr><td><kbd>Super</kbd> <kbd>Shift</kbd> <kbd>T</kbd></td><td>Activar o desactivar el tiling</td></tr>
-<tr><td><kbd>Super</kbd> <kbd>← →</kbd></td><td>Pasar a la ventana de ese lado</td></tr>
-<tr><td><kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>← →</kbd></td><td>Más estrecha / más ancha</td></tr>
-<tr><td>Arrastrar el borde</td><td>Ajustar el ancho exacto con el ratón</td></tr>
-<tr><td><kbd>Super</kbd> <kbd>R</kbd></td><td>Alternar anchos: un cuarto, un tercio, la mitad y dos tercios</td></tr>
-<tr><td><kbd>Super</kbd> <kbd>F</kbd></td><td>Todo el ancho, y volver</td></tr>
-<tr><td><kbd>Super</kbd> <kbd>Shift</kbd> <kbd>← →</kbd></td><td>Mover solo esa ventana hasta la siguiente o hasta el borde; si ya se tocan, se cambian de sitio. También puedes arrastrarla. Si no caben todas en pantalla, se desliza la fila</td></tr>
-<tr><td><kbd>Super</kbd> <kbd>C</kbd></td><td>Centrarla</td></tr>
-<tr><td><kbd>Super</kbd> <kbd>I</kbd> / <kbd>Super</kbd> <kbd>O</kbd></td><td>Apilar la de la derecha debajo / sacarla de la pila</td></tr>
-<tr><td><kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>↑ ↓</kbd></td><td>Cambiar el alto dentro de una pila</td></tr>
-<tr><td><kbd>Super</kbd> <kbd>G</kbd></td><td>Dejarla flotante, y volver</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>←</kbd> <kbd>→</kbd></td><td>Media pantalla</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>↑</kbd> / <kbd>Super</kbd> <kbd>↓</kbd></td><td>Maximizar / restaurar</td></tr>
 <tr><td><kbd>Super</kbd> <kbd>H</kbd></td><td>Minimizar. Se recupera desde el dock</td></tr>
 <tr><td><kbd>Super</kbd> <kbd>Q</kbd></td><td>Cerrar</td></tr>
+<tr><td><kbd>Alt</kbd> <kbd>Tab</kbd></td><td>Cambiar de ventana</td></tr>
 <tr><td><kbd>Super</kbd> <kbd>V</kbd> / <kbd>Super</kbd> <kbd>M</kbd></td><td>Portapapeles / notificaciones</td></tr>
 </table>
-<p>Apilar pone dos ventanas en el mismo hueco, una encima de otra.</p>
-<p>Con el tiling apagado, <kbd>Super</kbd> y las flechas ponen la ventana a media pantalla, la maximizan o la restauran.</p>
+<p>¿Prefieres tiling? Está en una sesión aparte: mira el apartado 3.</p>
 <h3>Abrir programas</h3>
 <table><tr><th>Atajo</th><th>Programa</th></tr>
 <tr><td><kbd>Super</kbd> <kbd>Enter</kbd></td><td>Claude Code con sudo, en tu carpeta personal. Pide la contraseña y hay que tenerlo instalado</td></tr>
@@ -73,12 +63,34 @@ atajos ver</pre>
 <tr><td><code>copypath</code></td><td>Copiar la ruta actual</td></tr></table>
 <h3>Comandos propios</h3>
 <table><tr><th>Comando</th><th>Acción</th></tr>
-<tr><td><code>tiling on | off | status</code></td><td>Controlar el tiling desde la terminal</td></tr>
 <tr><td><code>atajos</code></td><td>Aplicar la lista de atajos de programas. Con <code>editar</code>, la abre</td></tr>
 <tr><td><code>pantalla</code></td><td>Buscar el mejor modo del monitor. Con <code>--ver</code> solo lo muestra</td></tr>
 <tr><td><code>fondo</code></td><td>Volver a colocar el fondo. Con <code>--sin-notas</code>, sin apuntes</td></tr></table>
 
-<h2>3. Qué incluye</h2>
+<h2>3. Sesión con tiling: Hyprland</h2>
+<p>Es opcional y va aparte de GNOME. Se instala con <code>bash install.sh --hyprland</code> y se elige con el engranaje de la pantalla de inicio de sesión. Lleva el mismo fondo y colores, con una barra arriba y sin dock.</p>
+<table><tr><th>Atajo</th><th>Acción</th></tr>
+<tr><td><kbd>Super</kbd></td><td>Buscar y abrir programas</td></tr>
+<tr><td><kbd>Alt</kbd> <kbd>Tab</kbd></td><td>Cambiar de ventana</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>Ir a la ventana de ese lado</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>Shift</kbd> <kbd>←</kbd> <kbd>→</kbd></td><td>Moverla de sitio</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>←</kbd> <kbd>→</kbd></td><td>Más estrecha / más ancha</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>F</kbd></td><td>Ocupar todo, y volver</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>G</kbd></td><td>Dejarla flotante, y volver</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>I</kbd></td><td>Ponerlas al lado o una debajo de otra</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>H</kbd></td><td>Guardarla. Con Shift, se ven las guardadas</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>1–9</kbd></td><td>Ir a otro escritorio. Con Shift, lleva la ventana</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>N</kbd></td><td>Centro de avisos</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>Space</kbd></td><td>Idioma del teclado</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>Shift</kbd> <kbd>S</kbd></td><td>Captura de una zona</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>L</kbd></td><td>Bloquear</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>Shift</kbd> <kbd>E</kbd></td><td>Salir o apagar</td></tr>
+</table>
+<p>Los atajos de programas, <kbd>Super</kbd> <kbd>Q</kbd> y <kbd>Super</kbd> <kbd>V</kbd> son los mismos que en GNOME. Con el ratón: <kbd>Super</kbd> y arrastrar mueve la ventana; con el botón derecho, cambia el tamaño.</p>
+<p>La pantalla, el teclado y lo propio de cada equipo van en <code>~/.config/hypr/local.conf</code>, que el instalador no sobrescribe.</p>
+<div class="note"><p>Si Hyprland no arranca, elige <b>Ubuntu</b> en el engranaje para volver a GNOME. Con gráficas NVIDIA funciona, pero no tiene soporte oficial.</p></div>
+
+<h2>4. Qué incluye</h2>
 <h3>Aspecto</h3>
 <table><tr><th>Elemento</th><th>Elección</th></tr>
 <tr><td>Tema</td><td>Yaru oscuro con acento turquesa</td></tr><tr><td>Iconos y cursor</td><td>Papirus Dark y Bibata Modern Classic</td></tr>
@@ -88,7 +100,6 @@ atajos ver</pre>
 <tr><td>Inicio de sesión</td><td>El mismo fondo, tipografía, iconos y cursor, sin el logo de Ubuntu</td></tr></table>
 <h3>Extensiones de GNOME</h3>
 <table><tr><th>Extensión</th><th>Para qué</th></tr>
-<tr><td>PaperWM</td><td>Tiling en fila con anchos ajustables. Las ventanas se abren a un tercio en pantallas 32:9 y a la mitad en el resto</td></tr>
 <tr><td>Blur my Shell</td><td>Desenfoque en el panel, el dock y la vista general</td></tr>
 <tr><td>Just Perfection</td><td>Animaciones más rápidas y arranque directo al escritorio</td></tr>
 <tr><td>Caffeine</td><td>Evita que se apague la pantalla; se activa sola a pantalla completa</td></tr>
@@ -107,7 +118,7 @@ atajos ver</pre>
 <li><b>Efectos:</b> sin desenfoque en ventanas ni menús, que es el más costoso.</li>
 <li><b>Fondo:</b> los atajos forman parte de la imagen, sin ningún programa en marcha.</li></ul>
 
-<h2>4. La pantalla en cada equipo</h2>
+<h2>5. La pantalla en cada equipo</h2>
 <p>La resolución no va guardada en el repositorio. El instalador mira el monitor conectado, propone su resolución y frecuencia más altas y <b>pregunta antes de cambiar nada</b>.</p>
 <table><tr><th>Situación</th><th>Qué hace</th></tr>
 <tr><td>Un monitor</td><td>Propone su mejor modo</td></tr>
@@ -115,7 +126,7 @@ atajos ver</pre>
 <tr><td>Varios monitores</td><td>No los toca. Se ajustan en Configuración &gt; Pantallas</td></tr></table>
 <p>Aplicarlo automáticamente requiere GNOME 48 o posterior; en versiones anteriores solo muestra la propuesta. El fondo panorámico se usa si el escritorio mide 32:9, sea con una pantalla o con dos iguales en fila. Si cambias de monitor, ejecuta <code>pantalla</code> y después <code>fondo</code>.</p>
 
-<h2>5. Personalizar</h2>
+<h2>6. Personalizar</h2>
 <table><tr><th>Qué</th><th>Dónde</th></tr>
 <tr><td>Apuntes del fondo</td><td><code>~/.local/share/gnome-setup/atajos.txt</code>, y ejecuta <code>fondo</code></td></tr>
 <tr><td>Atajos de programas</td><td><code>atajos editar</code></td></tr>
@@ -126,31 +137,29 @@ atajos ver</pre>
 <tr><td>Imagen de fondo</td><td><code>files/wallpaper.png</code> y <code>files/wallpaper-wide.png</code></td></tr></table>
 <div class="note"><p>Repetir el instalador vuelve a aplicar <code>files/gnome.dconf</code>. Si cambias algo desde Configuración y quieres conservarlo, llévalo también a ese archivo.</p></div>
 
-<h2>6. Qué se modifica y cómo deshacerlo</h2>
+<h2>7. Qué se modifica y cómo deshacerlo</h2>
 <p>Antes de cambiar la configuración se guarda una copia en <code>~/.local/state/gnome-setup/</code>.</p>
 <ul><li><b><code>~/.zshrc</code>:</b> si ya usa Oh My Zsh, solo se añade una línea. Un <code>~/.p10k.zsh</code> existente no se toca.</li>
 <li><b><code>kitty.conf</code>:</b> se añade una línea que incluye la configuración nueva.</li>
 <li><b>GNOME:</b> se cambian los valores de <code>files/gnome.dconf</code>. Los favoritos del dock se mantienen.</li>
-<li><b>Inicio de sesión:</b> <code>~/.config/autostart/gnome-setup-tiling.desktop</code> enciende el tiling.</li>
 <li><b>Sistema:</b> <code>/etc/systemd/zram-generator.conf</code> y <code>/etc/sysctl.d/90-gnome-setup.conf</code>.</li>
 <li><b>Inicio de sesión:</b> <code>/usr/share/gdm/dconf/95-gnome-setup</code> y <code>/usr/share/backgrounds/gnome-setup/</code>.</li></ul>
 <pre>bash restore.sh</pre>
 <p>Restaura la copia más antigua, es decir, el estado original. Los cambios posteriores de GNOME, zsh y kitty se pierden, y los paquetes siguen instalados. Para quitar zram, borra los dos archivos de <code>/etc</code> y reinicia. <code>restore.sh</code> muestra también cómo recuperar el inicio de sesión de Ubuntu.</p>
 
-<h2>7. Si algo falla</h2>
+<h2>8. Si algo falla</h2>
 <table><tr><th>Problema</th><th>Solución</th></tr>
 <tr><td>No aparecen las extensiones</td><td>Cierra sesión y vuelve a entrar. Revisa también Extension Manager</td></tr>
-<tr><td>«El tiling no está cargado»</td><td>Es lo mismo: falta volver a iniciar sesión</td></tr>
 <tr><td>Se ven símbolos raros en el prompt</td><td>Elige JetBrainsMono Nerd Font como fuente de esa terminal</td></tr>
 <tr><td>El monitor se ve borroso</td><td>Ejecuta <code>pantalla</code></td></tr>
 <tr><td>El fondo no encaja</td><td>Ejecuta <code>fondo</code></td></tr></table>
 
-<h2>8. Compatibilidad y pruebas</h2>
+<h2>9. Compatibilidad y pruebas</h2>
 <ul><li><b>Ubuntu 26.04 con GNOME 50:</b> instalado y en uso. También se probó la configuración con un usuario nuevo en una sesión aislada.</li>
 <li><b>Ubuntu 24.04:</b> solo se ha comprobado que los paquetes se pueden instalar; <code>fastfetch</code> no está disponible y se omite. El aspecto no se ha verificado.</li>
 <li><b>Otras distribuciones:</b> no están contempladas.</li></ul>
 <h3>Contenido del repositorio</h3>
 <table><tr><th>Ruta</th><th>Contenido</th></tr>
-<tr><td><code>install.sh</code>, <code>restore.sh</code></td><td>Instalar y deshacer</td></tr><tr><td><code>bin/</code></td><td>Los comandos <code>tiling</code>, <code>atajos</code>, <code>pantalla</code>, <code>fondo</code> y <code>claude-sudo</code></td></tr>
-<tr><td><code>files/</code></td><td>Ajustes de GNOME, kitty, zsh, prompt, apuntes y fondos</td></tr><tr><td><code>docs/</code></td><td>Esta guía en PDF y su origen en HTML</td></tr></table>
+<tr><td><code>install.sh</code>, <code>restore.sh</code></td><td>Instalar y deshacer</td></tr><tr><td><code>bin/</code></td><td>Los comandos <code>atajos</code>, <code>pantalla</code>, <code>fondo</code> y <code>claude-sudo</code></td></tr>
+<tr><td><code>files/</code></td><td>Ajustes de GNOME, Hyprland, kitty, zsh, prompt, apuntes y fondos</td></tr><tr><td><code>docs/</code></td><td>Esta guía en PDF y su origen en HTML</td></tr></table>
 </body></html>

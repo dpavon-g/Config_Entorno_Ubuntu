@@ -1,0 +1,20 @@
+@import url("file:///etc/xdg/swaync/style.css");
+:root {
+  --cc-bg: rgba(18, 18, 49, 0.94);
+  --noti-border-color: rgba(220, 210, 255, 0.14);
+  --noti-bg: 27, 26, 64;
+  --noti-bg-alpha: 0.95;
+  --noti-bg-darker: rgb(22, 21, 54);
+  --noti-bg-hover: rgb(38, 36, 84);
+  --noti-bg-focus: transparent;
+  --noti-close-bg: rgb(56, 52, 110);
+  --noti-close-bg-hover: rgb(76, 70, 140);
+  --text-color: #ece6ff;
+  --text-color-disabled: rgba(220, 210, 255, 0.45);
+  --bg-selected: #1f7f80;
+  --notification-icon-size: 44px;
+  --border-radius: 14px;
+  --font-size-body: 14px;
+  --font-size-summary: 15px;
+}
+* { font-family: "Inter"; }

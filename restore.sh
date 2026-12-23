@@ -14,9 +14,11 @@ dconf load /org/gnome/ < "$B/gnome.dconf"
 for f in .zshrc .p10k.zsh .config/kitty/kitty.conf; do
   if [ -e "$B/$f" ]; then cp -a "$B/$f" "$HOME/$f"; fi
 done
-rm -f "$HOME/.oh-my-zsh/custom/gnome-setup.zsh" "$HOME/.config/autostart/"gnome-setup-{tiling,fondo}.desktop
+rm -f "$HOME/.oh-my-zsh/custom/gnome-setup.zsh" "$HOME/.config/autostart/"{gnome-setup-tiling,gnome-setup-fondo,blueman}.desktop
 echo "Hecho. Cierra sesión y vuelve a entrar."
 echo "Los paquetes siguen instalados. Para quitar zram:"
 echo "  sudo rm /etc/systemd/zram-generator.conf /etc/sysctl.d/90-gnome-setup.conf   (y reinicia)"
 echo "Para volver al inicio de sesión de Ubuntu:"
 echo "  sudo rm -r /usr/share/gdm/dconf/95-gnome-setup /usr/share/backgrounds/gnome-setup && sudo /usr/share/gdm/generate-config"
+echo "Si instalaste Hyprland, para quitarlo:"
+echo "  sudo apt remove hyprland waybar fuzzel sway-notification-center swayosd blueman swaybg hyprlock hypridle hyprpolkitagent xdg-desktop-portal-hyprland"
