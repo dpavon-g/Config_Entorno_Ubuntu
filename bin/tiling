@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Enciende o apaga el tiling: tiling [on|off|toggle|status] [--silencio]
 set -euo pipefail
-T=mantel@jith.github.io
+T=paperwm@paperwm.github.com
 A=tiling-assistant@ubuntu.com   # medias pantallas de Ubuntu, para cuando el tiling está apagado
 WM=org.gnome.desktop.wm.keybindings MU=org.gnome.mutter.keybindings
 quiet=0; cmd=toggle
@@ -15,7 +15,7 @@ has "$T" || { msg "El tiling no está cargado: cierra sesión y vuelve a entrar"
 if [ "$cmd" = toggle ]; then if active; then cmd=off; else cmd=on; fi; fi
 case "$cmd" in
   on)  if has "$A"; then gnome-extensions disable "$A"; sleep 0.4; fi
-       # Super+flechas pasa a mover el foco: se sueltan los atajos de GNOME que lo usan
+       # Se sueltan los atajos de GNOME para medias pantallas y maximizar, que chocan con el tiling
        gsettings set $MU toggle-tiled-left "[]"; gsettings set $MU toggle-tiled-right "[]"
        gsettings set $WM maximize "[]"; gsettings set $WM unmaximize "[]"
        gnome-extensions enable "$T"; msg "Tiling activado" ;;

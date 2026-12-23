@@ -37,7 +37,7 @@ def in_use():
     ext = os.path.expanduser("~/.local/share/gnome-shell/extensions/")
     src = [([], s) for s in ("org.gnome.desktop.wm.keybindings", "org.gnome.shell.keybindings", "org.gnome.mutter.keybindings",
            "org.gnome.mutter.wayland.keybindings", MK, "org.gnome.shell.extensions.dash-to-dock")]
-    src += [(["--schemadir", ext + "mantel@jith.github.io/schemas"], "org.gnome.shell.extensions.mantel"),
+    src += [(["--schemadir", ext + "paperwm@paperwm.github.com/schemas"], "org.gnome.shell.extensions.paperwm.keybindings"),
             (["--schemadir", ext + "clipboard-indicator@tudmotu.com/schemas"], "org.gnome.shell.extensions.clipboard-indicator")]
     for opt, s in src:
         r = subprocess.run(["gsettings", *opt, "list-recursively", s], text=True, capture_output=True)

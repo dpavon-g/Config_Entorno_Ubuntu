@@ -1,6 +1,28 @@
 #!/usr/bin/env python3
-"""Pone el fondo de gnome-setup. Si el escritorio es 32:9 (una pantalla o varias en fila) usa el panorámico."""
+"""Pone el fondo de gnome-setup. Si el escritorio es 32:9 (una pantalla o varias en fila) usa el panorámico.
+  fondo               lo coloca según las pantallas de ahora
+  fondo --sin-notas   sin los apuntes
+  fondo --vigilar     se queda en marcha y lo recoloca cuando cambian las pantallas"""
 import os, re, subprocess, sys
+
+if "--vigilar" in sys.argv:
+    from gi.repository import Gio, GLib
+    pending = 0
+    def redo():
+        global pending
+        pending = 0
+        subprocess.call([sys.executable, os.path.abspath(__file__)] + [a for a in sys.argv[1:] if a != "--vigilar"])
+        return False
+    def changed(*_):   # llegan varios avisos seguidos: se espera a que se calme
+        global pending
+        if pending: GLib.source_remove(pending)
+        pending = GLib.timeout_add(1500, redo)
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+    bus.signal_subscribe("org.gnome.Mutter.DisplayConfig", "org.gnome.Mutter.DisplayConfig", "MonitorsChanged",
+                         "/org/gnome/Mutter/DisplayConfig", None, Gio.DBusSignalFlags.NONE, changed)
+    changed()
+    GLib.MainLoop().run()
+
 files = os.path.expanduser("~/.local/share/gnome-setup")   # los copia install.sh
 normal, wide = (os.path.join(files, n) for n in ("wallpaper.png", "wallpaper-wide.png"))
 
@@ -82,4 +104,13 @@ uri = "file://" + image
 put("background", "picture-uri", uri); put("background", "picture-uri-dark", uri)
 put("background", "picture-options", "spanned" if span else "zoom")
 put("screensaver", "picture-uri", "file://" + normal)
+# Ancho con el que PaperWM abre las ventanas: un tercio en ultraanchas, la mitad en el resto
+W = "/org/gnome/shell/extensions/paperwm/winprops"
+ours = {p: "['{\"wm_class\":\"*\",\"preferredWidth\":\"%s\"}']" % p for p in ("33.33%", "50%")}
+try:
+    now = subprocess.check_output(["dconf", "read", W], text=True).strip()
+    want = ours["33.33%" if span else "50%"]
+    if now != want and now in ("", "@as []", *ours.values()):   # si lo has personalizado, se respeta
+        subprocess.check_call(["dconf", "write", W, want])
+except (OSError, subprocess.CalledProcessError): pass
 print("Fondo panorámico" if span else "Fondo normal en cada pantalla", total or "")

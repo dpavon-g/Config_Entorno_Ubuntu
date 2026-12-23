@@ -31,18 +31,23 @@ bash install.sh</pre>
 
 <h2>2. Atajos y comandos</h2>
 <h3>Ventanas y escritorio</h3>
-<p>El tiling arranca encendido: cada ventana nueva se reparte el espacio con la que estás usando.</p>
+<p>El tiling arranca encendido. Las ventanas se colocan en fila, cada una con su propio ancho; si no caben, la fila se desliza hacia la que estás usando.</p>
 <table><tr><th>Atajo</th><th>Acción</th></tr>
 <tr><td><kbd>Super</kbd> <kbd>Shift</kbd> <kbd>T</kbd></td><td>Activar o desactivar el tiling</td></tr>
-<tr><td><kbd>Super</kbd> <kbd>← ↑ ↓ →</kbd></td><td>Pasar a la ventana de ese lado</td></tr>
-<tr><td><kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>← ↑ ↓ →</kbd></td><td>Cambiar el tamaño: empuja la división hacia ese lado. Con <kbd>Alt</kbd> además, el triple</td></tr>
-<tr><td><kbd>Super</kbd> + arrastrar con botón derecho</td><td>Cambiar el tamaño con el ratón. También vale arrastrar el borde</td></tr>
-<tr><td><kbd>Super</kbd> <kbd>Shift</kbd> <kbd>← ↑ ↓ →</kbd></td><td>Intercambiar la ventana con la de ese lado</td></tr>
-<tr><td><kbd>Super</kbd> <kbd>R</kbd></td><td>Girar la división: al lado o debajo</td></tr>
-<tr><td><kbd>Super</kbd> <kbd>F</kbd> / <kbd>Super</kbd> <kbd>G</kbd></td><td>Maximizar / dejar flotante, y al revés</td></tr>
-<tr><td><kbd>Super</kbd> <kbd>Q</kbd></td><td>Cerrar la ventana</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>← →</kbd></td><td>Pasar a la ventana de ese lado</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>← →</kbd></td><td>Más estrecha / más ancha</td></tr>
+<tr><td>Arrastrar el borde</td><td>Ajustar el ancho exacto con el ratón</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>R</kbd></td><td>Alternar anchos: un cuarto, un tercio, la mitad y dos tercios</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>F</kbd></td><td>Todo el ancho, y volver</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>Shift</kbd> <kbd>← →</kbd></td><td>Mover la ventana de sitio. Si está sola o en un extremo, va al borde de la pantalla. También puedes arrastrarla</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>C</kbd></td><td>Centrarla</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>I</kbd> / <kbd>Super</kbd> <kbd>O</kbd></td><td>Apilar la de la derecha debajo / sacarla de la pila</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>↑ ↓</kbd></td><td>Cambiar el alto dentro de una pila</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>G</kbd></td><td>Dejarla flotante, y volver</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>Q</kbd></td><td>Cerrar</td></tr>
 <tr><td><kbd>Super</kbd> <kbd>V</kbd> / <kbd>Super</kbd> <kbd>M</kbd></td><td>Portapapeles / notificaciones</td></tr>
 </table>
+<p>Apilar pone dos ventanas en el mismo hueco, una encima de otra.</p>
 <p>Con el tiling apagado, <kbd>Super</kbd> y las flechas ponen la ventana a media pantalla, la maximizan o la restauran.</p>
 <h3>Abrir programas</h3>
 <table><tr><th>Atajo</th><th>Programa</th></tr>
@@ -77,16 +82,16 @@ atajos ver</pre>
 <table><tr><th>Elemento</th><th>Elección</th></tr>
 <tr><td>Tema</td><td>Yaru oscuro con acento turquesa</td></tr><tr><td>Iconos y cursor</td><td>Papirus Dark y Bibata Modern Classic</td></tr>
 <tr><td>Tipografías</td><td>Inter para la interfaz y JetBrainsMono Nerd Font para la terminal</td></tr>
-<tr><td>Dock</td><td>Abajo, flotante, se oculta cuando una ventana lo tapa</td></tr>
+<tr><td>Dock</td><td>Abajo y siempre visible; las ventanas terminan antes. Solo se oculta en pantalla completa</td></tr>
 <tr><td>Fondo</td><td>Ondas en azul noche y morado, en 16:9 y 32:9, con los atajos dibujados arriba a la derecha</td></tr></table>
 <h3>Extensiones de GNOME</h3>
 <table><tr><th>Extensión</th><th>Para qué</th></tr>
-<tr><td>Mantel</td><td>Tiling automático con tamaños ajustables. Requiere GNOME 50 o posterior</td></tr>
+<tr><td>PaperWM</td><td>Tiling en fila con anchos ajustables. Las ventanas se abren a un tercio en pantallas 32:9 y a la mitad en el resto</td></tr>
 <tr><td>Blur my Shell</td><td>Desenfoque en el panel, el dock y la vista general</td></tr>
 <tr><td>Just Perfection</td><td>Animaciones más rápidas y arranque directo al escritorio</td></tr>
 <tr><td>Caffeine</td><td>Evita que se apague la pantalla; se activa sola a pantalla completa</td></tr>
 <tr><td>Clipboard Indicator</td><td>Historial de 30 elementos. Solo guarda en disco los favoritos</td></tr></table>
-<p>Se descarga la versión que corresponde al GNOME de cada equipo. Si una extensión no es compatible, se omite y se avisa. Sin Mantel quedan las medias pantallas de Ubuntu.</p>
+<p>Se descarga la versión que corresponde al GNOME de cada equipo. Si una extensión no es compatible, se omite y se avisa.</p>
 <h3>Terminal</h3>
 <table><tr><th>Componente</th><th>Detalle</th></tr>
 <tr><td>Kitty</td><td>Colores Dracula, ligera transparencia y pestañas abajo</td></tr>
@@ -139,7 +144,7 @@ atajos ver</pre>
 
 <h2>8. Compatibilidad y pruebas</h2>
 <ul><li><b>Ubuntu 26.04 con GNOME 50:</b> instalado y en uso. También se probó la configuración con un usuario nuevo en una sesión aislada.</li>
-<li><b>Ubuntu 24.04:</b> solo se ha comprobado que los paquetes se pueden instalar; <code>fastfetch</code> y el tiling no están disponibles y se omiten. El aspecto no se ha verificado.</li>
+<li><b>Ubuntu 24.04:</b> solo se ha comprobado que los paquetes se pueden instalar; <code>fastfetch</code> no está disponible y se omite. El aspecto no se ha verificado.</li>
 <li><b>Otras distribuciones:</b> no están contempladas.</li></ul>
 <h3>Contenido del repositorio</h3>
 <table><tr><th>Ruta</th><th>Contenido</th></tr>

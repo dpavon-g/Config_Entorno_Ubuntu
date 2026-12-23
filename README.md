@@ -35,10 +35,12 @@ frecuencia más altas y **pregunta antes de cambiar nada**.
 | | |
 |---|---|
 | Super+Shift+T, `tiling on`, `tiling off` | Activar o desactivar el tiling |
-| Super+flechas | Cambiar de ventana |
-| Super+Ctrl+flechas | Cambiar el tamaño (con Alt, más deprisa) |
-| Super+Shift+flechas | Mover la ventana de sitio |
-| Super+R / F / G / Q | Girar la división / maximizar / flotante / cerrar |
+| Super+← → | Cambiar de ventana |
+| Super+Ctrl+← →, o arrastrar el borde | Más estrecha / más ancha |
+| Super+R / F | Alternar anchos / todo el ancho |
+| Super+Shift+← → / Super+C | Mover de sitio, o al borde si no hay más / centrar |
+| Super+I / O | Apilar la de la derecha / sacar de la pila |
+| Super+G / Q | Flotante / cerrar |
 | Super+Enter | Claude Code con sudo (pide la contraseña; hay que tenerlo instalado) |
 | Super+Shift+Enter / Super+E / Super+B | Terminal / archivos / navegador |
 | `atajos poner "Super C" "VS Code" code` | Añadir un atajo (`atajos editar`, `ver` y `quitar`) |
@@ -49,7 +51,7 @@ frecuencia más altas y **pregunta antes de cambiar nada**.
 | Esc Esc (terminal) | Añadir sudo al comando |
 | `z nombre` | Saltar a una carpeta visitada |
 
-El tiling arranca encendido y necesita GNOME 50 o posterior.
+El tiling (PaperWM) arranca encendido: las ventanas van en fila, cada una con su ancho.
 
 ## Personalizar
 

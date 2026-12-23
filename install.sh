@@ -33,8 +33,8 @@ PACKAGES=(zsh git curl unzip xz-utils python3 python3-gi-cairo gir1.2-pango-1.0 
 
 EXTENSIONS=(blur-my-shell@aunetx just-perfection-desktop@just-perfection
   caffeine@patapon.info clipboard-indicator@tudmotu.com
-  mantel@jith.github.io)
-TILING=mantel@jith.github.io   # necesita GNOME 50; en otros se queda el ajuste a mitades de Ubuntu
+  paperwm@paperwm.github.com)
+TILING=paperwm@paperwm.github.com
 
 # ---------------------------------------------------------------- sistema
 system_setup() {
@@ -117,6 +117,13 @@ print("https://extensions.gnome.org/download-extension/%s.shell-extension.zip?ve
     else warn "No pude instalar $u"; fi
   done
   rm -rf "$t"
+  # Complemento propio para PaperWM
+  u=colocar-ventanas@gnome-setup
+  if [[ " ${READY[*]} " == *" $TILING "* ]]; then
+    mkdir -p "$HOME/.local/share/gnome-shell/extensions/$u"
+    install -m 644 "$DIR/files/$u"/* "$HOME/.local/share/gnome-shell/extensions/$u/"
+    READY+=("$u"); echo "  ok  $u"
+  fi
 }
 
 desktop() {
@@ -144,7 +151,7 @@ sh = "org.gnome.shell"
 on = get(sh, "enabled-extensions")
 off = [u for u in get(sh, "disabled-extensions") if u not in ready]
 if tiling in ready:   # arranca con el tiling encendido
-    rivals = ["tiling-assistant@ubuntu.com", "tilingshell@ferrarodomenico.com"]
+    rivals = ["tiling-assistant@ubuntu.com", "tilingshell@ferrarodomenico.com", "mantel@jith.github.io"]
     on = [u for u in on if u not in rivals]
     off += [u for u in rivals[:1] if u not in off]
     for s, k in (("mutter", "toggle-tiled-left"), ("mutter", "toggle-tiled-right"), ("desktop.wm", "maximize"), ("desktop.wm", "unmaximize")):
@@ -160,8 +167,10 @@ P
 
   dconf write /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-setup-tiling/command \
     "'$HOME/.local/bin/tiling toggle'"
+  mkdir -p "$HOME/.config/autostart"
+  printf '[Desktop Entry]\nType=Application\nName=Fondo según la pantalla\nExec=%s --vigilar\nNoDisplay=true\n' \
+    "$HOME/.local/bin/fondo" > "$HOME/.config/autostart/gnome-setup-fondo.desktop"
   if [[ " ${READY[*]} " == *" $TILING "* ]]; then
-    mkdir -p "$HOME/.config/autostart"
     printf '[Desktop Entry]\nType=Application\nName=Tiling al iniciar\nExec=%s on --silencio\nNoDisplay=true\n' \
       "$HOME/.local/bin/tiling" > "$HOME/.config/autostart/gnome-setup-tiling.desktop"
   fi

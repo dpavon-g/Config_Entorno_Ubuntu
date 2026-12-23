@@ -3,10 +3,13 @@
 # Los programas de apps.conf se añaden solos al final.
 [Tiling]
 Super Shift T | Activar o desactivar
-Super ← ↑ ↓ → | Cambiar de ventana
-Super Ctrl ← ↑ ↓ → | Cambiar tamaño
-Super Shift ← ↑ ↓ → | Mover de sitio
-Super R | Girar la división
-Super F | Maximizar
+Super ← → | Cambiar de ventana
+Super Ctrl ← → | Más estrecha / más ancha
+Super R | Alternar anchos
+Super F | Todo el ancho
+Super Shift ← → | Mover de sitio
+Super C | Centrar
+Super I | Apilar la de la derecha
+Super O | Sacar de la pila
 Super G | Dejar flotante
 Super Q | Cerrar
