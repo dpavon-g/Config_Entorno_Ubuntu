@@ -1,7 +1,7 @@
 {
   "uuid": "colocar-ventanas@gnome-setup",
   "name": "Colocar ventanas (PaperWM)",
-  "description": "Permite llevar una ventana sola, o la del extremo de la fila, al borde de la pantalla, y la deja ahí al redimensionarla.",
+  "description": "Mueve cada ventana sin arrastrar a las demás mientras quepan en pantalla, y evita una caída de GNOME Shell al cerrar ventanas.",
   "shell-version": ["45", "46", "47", "48", "49", "50"],
   "version": 1
 }

@@ -1,0 +1,19 @@
+# gnome-setup: pantalla de inicio de sesión con el aspecto del escritorio
+[com/ubuntu/login-screen]
+background-picture-uri='file:///usr/share/backgrounds/gnome-setup/login.png'
+background-size='cover'
+background-repeat='no-repeat'
+background-color='#0d0e24'
+
+[org/gnome/login-screen]
+logo=''
+
+[org/gnome/desktop/interface]
+color-scheme='prefer-dark'
+accent-color='teal'
+font-name='Inter 11'
+icon-theme='Papirus-Dark'
+cursor-theme='Bibata-Modern-Classic'
+cursor-size=24
+clock-format='24h'
+clock-show-weekday=true

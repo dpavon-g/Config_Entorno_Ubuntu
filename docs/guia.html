@@ -26,7 +26,7 @@ bash install.sh</pre>
 <p>No uses <code>sudo</code> con el instalador: pide la contraseña cuando la necesita. Al terminar, <b>cierra sesión y vuelve a entrar</b> para que se carguen las extensiones.</p>
 <p>Si el equipo no tiene GNOME, ejecuta primero <code>bash install.sh --system</code>, reinicia y después <code>bash install.sh</code>.</p>
 <table><tr><th>Opción</th><th>Qué hace</th></tr>
-<tr><td><code>--system</code></td><td>Solo paquetes y zram</td></tr><tr><td><code>--user</code></td><td>Solo la configuración de tu usuario, sin sudo</td></tr><tr><td><code>--no-zram</code></td><td>Instala sin la swap comprimida</td></tr></table>
+<tr><td><code>--system</code></td><td>Solo paquetes, zram y pantalla de inicio de sesión</td></tr><tr><td><code>--user</code></td><td>Solo la configuración de tu usuario, sin sudo</td></tr><tr><td><code>--no-zram</code></td><td>Instala sin la swap comprimida</td></tr></table>
 <p>Se puede repetir las veces que haga falta: actualiza lo que ya existe sin duplicarlo.</p>
 
 <h2>2. Atajos y comandos</h2>
@@ -39,7 +39,7 @@ bash install.sh</pre>
 <tr><td>Arrastrar el borde</td><td>Ajustar el ancho exacto con el ratón</td></tr>
 <tr><td><kbd>Super</kbd> <kbd>R</kbd></td><td>Alternar anchos: un cuarto, un tercio, la mitad y dos tercios</td></tr>
 <tr><td><kbd>Super</kbd> <kbd>F</kbd></td><td>Todo el ancho, y volver</td></tr>
-<tr><td><kbd>Super</kbd> <kbd>Shift</kbd> <kbd>← →</kbd></td><td>Mover la ventana de sitio. Si está sola o en un extremo, va al borde de la pantalla. También puedes arrastrarla</td></tr>
+<tr><td><kbd>Super</kbd> <kbd>Shift</kbd> <kbd>← →</kbd></td><td>Mover solo esa ventana hasta la siguiente o hasta el borde; si ya se tocan, se cambian de sitio. También puedes arrastrarla. Si no caben todas en pantalla, se desliza la fila</td></tr>
 <tr><td><kbd>Super</kbd> <kbd>C</kbd></td><td>Centrarla</td></tr>
 <tr><td><kbd>Super</kbd> <kbd>I</kbd> / <kbd>Super</kbd> <kbd>O</kbd></td><td>Apilar la de la derecha debajo / sacarla de la pila</td></tr>
 <tr><td><kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>↑ ↓</kbd></td><td>Cambiar el alto dentro de una pila</td></tr>
@@ -84,7 +84,8 @@ atajos ver</pre>
 <tr><td>Tema</td><td>Yaru oscuro con acento turquesa</td></tr><tr><td>Iconos y cursor</td><td>Papirus Dark y Bibata Modern Classic</td></tr>
 <tr><td>Tipografías</td><td>Inter para la interfaz y JetBrainsMono Nerd Font para la terminal</td></tr>
 <tr><td>Dock</td><td>Abajo y siempre visible; las ventanas terminan antes. Solo se oculta en pantalla completa</td></tr>
-<tr><td>Fondo</td><td>Ondas en azul noche y morado, en 16:9 y 32:9, con los atajos dibujados arriba a la derecha</td></tr></table>
+<tr><td>Fondo</td><td>Ondas en azul noche y morado, en 16:9 y 32:9, con los atajos dibujados arriba a la derecha</td></tr>
+<tr><td>Inicio de sesión</td><td>El mismo fondo, tipografía, iconos y cursor, sin el logo de Ubuntu</td></tr></table>
 <h3>Extensiones de GNOME</h3>
 <table><tr><th>Extensión</th><th>Para qué</th></tr>
 <tr><td>PaperWM</td><td>Tiling en fila con anchos ajustables. Las ventanas se abren a un tercio en pantallas 32:9 y a la mitad en el resto</td></tr>
@@ -131,9 +132,10 @@ atajos ver</pre>
 <li><b><code>kitty.conf</code>:</b> se añade una línea que incluye la configuración nueva.</li>
 <li><b>GNOME:</b> se cambian los valores de <code>files/gnome.dconf</code>. Los favoritos del dock se mantienen.</li>
 <li><b>Inicio de sesión:</b> <code>~/.config/autostart/gnome-setup-tiling.desktop</code> enciende el tiling.</li>
-<li><b>Sistema:</b> <code>/etc/systemd/zram-generator.conf</code> y <code>/etc/sysctl.d/90-gnome-setup.conf</code>.</li></ul>
+<li><b>Sistema:</b> <code>/etc/systemd/zram-generator.conf</code> y <code>/etc/sysctl.d/90-gnome-setup.conf</code>.</li>
+<li><b>Inicio de sesión:</b> <code>/usr/share/gdm/dconf/95-gnome-setup</code> y <code>/usr/share/backgrounds/gnome-setup/</code>.</li></ul>
 <pre>bash restore.sh</pre>
-<p>Restaura la copia más antigua, es decir, el estado original. Los cambios posteriores de GNOME, zsh y kitty se pierden, y los paquetes siguen instalados. Para quitar zram, borra los dos archivos de <code>/etc</code> y reinicia.</p>
+<p>Restaura la copia más antigua, es decir, el estado original. Los cambios posteriores de GNOME, zsh y kitty se pierden, y los paquetes siguen instalados. Para quitar zram, borra los dos archivos de <code>/etc</code> y reinicia. <code>restore.sh</code> muestra también cómo recuperar el inicio de sesión de Ubuntu.</p>
 
 <h2>7. Si algo falla</h2>
 <table><tr><th>Problema</th><th>Solución</th></tr>

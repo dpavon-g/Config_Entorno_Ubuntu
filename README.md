@@ -38,7 +38,7 @@ frecuencia más altas y **pregunta antes de cambiar nada**.
 | Super+← → | Cambiar de ventana |
 | Super+Ctrl+← →, o arrastrar el borde | Más estrecha / más ancha |
 | Super+R / F | Alternar anchos / todo el ancho |
-| Super+Shift+← → / Super+C | Mover de sitio, o al borde si no hay más / centrar |
+| Super+Shift+← → / Super+C | Mover solo esa ventana, hasta la siguiente o el borde / centrar |
 | Super+I / O | Apilar la de la derecha / sacar de la pila |
 | Super+G / H / Q | Flotante / minimizar / cerrar |
 | Super+Enter | Claude Code con sudo (pide la contraseña; hay que tenerlo instalado) |
@@ -57,9 +57,10 @@ El tiling (PaperWM) arranca encendido: las ventanas van en fila, cada una con su
 
 - Apuntes del fondo: edita `~/.local/share/gnome-setup/atajos.txt` y ejecuta `fondo`. Para los equipos nuevos, `files/atajos.txt`.
 - Aspecto, dock y extensiones: `files/gnome.dconf`, y repite `bash install.sh --user`.
+- Inicio de sesión: `files/login.dconf`, y repite `bash install.sh --system`.
 - Fondo: `files/wallpaper.png` (16:9) y `files/wallpaper-wide.png` (32:9).
 
 ## Opciones y deshacer
 
-- `--system` solo paquetes y zram, `--user` solo configuración, `--no-zram` sin swap comprimida.
+- `--system` solo paquetes, zram e inicio de sesión, `--user` solo configuración, `--no-zram` sin swap comprimida.
 - `bash restore.sh` vuelve al estado anterior (copias en `~/.local/state/gnome-setup/`). Los paquetes se quedan.

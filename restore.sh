@@ -18,3 +18,5 @@ rm -f "$HOME/.oh-my-zsh/custom/gnome-setup.zsh" "$HOME/.config/autostart/"gnome-
 echo "Hecho. Cierra sesión y vuelve a entrar."
 echo "Los paquetes siguen instalados. Para quitar zram:"
 echo "  sudo rm /etc/systemd/zram-generator.conf /etc/sysctl.d/90-gnome-setup.conf   (y reinicia)"
+echo "Para volver al inicio de sesión de Ubuntu:"
+echo "  sudo rm -r /usr/share/gdm/dconf/95-gnome-setup /usr/share/backgrounds/gnome-setup && sudo /usr/share/gdm/generate-config"

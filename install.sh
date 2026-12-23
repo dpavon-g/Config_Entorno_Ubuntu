@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # gnome-setup: escritorio GNOME + zsh, repetible en cualquier Ubuntu con GNOME 45 o posterior.
 #   ./install.sh              todo (pide sudo para los paquetes)
-#   ./install.sh --system     solo paquetes y zram (root)
+#   ./install.sh --system     solo paquetes, zram y pantalla de inicio de sesión (root)
 #   ./install.sh --user       solo la configuración del usuario (sin sudo)
 #   Opción: --no-zram
 set -euo pipefail
@@ -72,6 +72,20 @@ Z
     root systemctl restart systemd-zram-setup@zram0.service || warn "zram quedará activo al reiniciar."
     root sysctl -q -p /etc/sysctl.d/90-gnome-setup.conf
   fi
+}
+
+# Pantalla de inicio de sesión, con los ajustes que ofrece Ubuntu (no se modifica ningún archivo suyo)
+login_screen() {
+  local d=/usr/share/gdm/dconf t
+  if [ ! -d "$d" ] || [ ! -x /usr/share/gdm/generate-config ]; then warn "No encuentro GDM; dejo el inicio de sesión como está."; return; fi
+  say "Pantalla de inicio de sesión"
+  t="$(mktemp -d)"   # se comprueba antes en una copia
+  cp -L "$d"/[0-9]* "$t/"; cp "$DIR/files/login.dconf" "$t/95-gnome-setup"
+  if ! dconf compile "$t.db" "$t"; then rm -rf "$t" "$t.db"; warn "Ajustes no válidos; no la cambio."; return; fi
+  rm -rf "$t" "$t.db"
+  root install -D -m 644 "$DIR/files/wallpaper-wide.png" /usr/share/backgrounds/gnome-setup/login.png
+  root install -m 644 "$DIR/files/login.dconf" "$d/95-gnome-setup"
+  root /usr/share/gdm/generate-config || warn "Se aplicará al reiniciar."
 }
 
 # ---------------------------------------------------------------- usuario
@@ -243,5 +257,5 @@ user_setup() {
   echo "    Deshacer: $DIR/restore.sh"
 }
 
-if [ "$DO_SYSTEM" = 1 ]; then system_setup; fi
+if [ "$DO_SYSTEM" = 1 ]; then system_setup; login_screen; fi
 if [ "$DO_USER" = 1 ]; then user_setup; fi

@@ -3,7 +3,7 @@
   fondo               lo coloca según las pantallas de ahora
   fondo --sin-notas   sin los apuntes
   fondo --vigilar     se queda en marcha y lo recoloca cuando cambian las pantallas"""
-import os, re, subprocess, sys
+import glob, hashlib, os, re, subprocess, sys
 
 if "--vigilar" in sys.argv:
     from gi.repository import Gio, GLib
@@ -97,12 +97,18 @@ def notes(src, dst, height):
 image = wide if span else normal
 if "--sin-notas" not in sys.argv:
     dst = os.path.join(files, "con-notas-" + os.path.basename(image))
-    try: notes(image, dst, total[1] if span else 1080); image = dst
+    try:
+        notes(image, dst, total[1] if span else 1080)
+        # Nombre según el contenido: si se repite, GNOME sigue mostrando la imagen que tenía en memoria
+        with open(dst, "rb") as f: tag = hashlib.sha256(f.read()).hexdigest()[:8]
+        image = dst[:-4] + f"-{tag}.png"; os.replace(dst, image)
     except Exception as e: print("No pude dibujar los apuntes, dejo el fondo limpio:", e, file=sys.stderr)
 def put(s, k, v): subprocess.check_call(["gsettings", "set", "org.gnome.desktop." + s, k, v])
 uri = "file://" + image
 put("background", "picture-uri", uri); put("background", "picture-uri-dark", uri)
 put("background", "picture-options", "spanned" if span else "zoom")
+for old in glob.glob(os.path.join(glob.escape(files), "con-notas-*.png")):   # versiones anteriores
+    if old != image: os.remove(old)
 put("screensaver", "picture-uri", "file://" + normal)
 # Ancho con el que PaperWM abre las ventanas: un tercio en ultraanchas, la mitad en el resto
 W = "/org/gnome/shell/extensions/paperwm/winprops"
