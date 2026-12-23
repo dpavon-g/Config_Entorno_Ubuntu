@@ -12,4 +12,5 @@ Super C | Centrar
 Super I | Apilar la de la derecha
 Super O | Sacar de la pila
 Super G | Dejar flotante
+Super H | Minimizar
 Super Q | Cerrar

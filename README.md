@@ -40,7 +40,7 @@ frecuencia más altas y **pregunta antes de cambiar nada**.
 | Super+R / F | Alternar anchos / todo el ancho |
 | Super+Shift+← → / Super+C | Mover de sitio, o al borde si no hay más / centrar |
 | Super+I / O | Apilar la de la derecha / sacar de la pila |
-| Super+G / Q | Flotante / cerrar |
+| Super+G / H / Q | Flotante / minimizar / cerrar |
 | Super+Enter | Claude Code con sudo (pide la contraseña; hay que tenerlo instalado) |
 | Super+Shift+Enter / Super+E / Super+B | Terminal / archivos / navegador |
 | `atajos poner "Super C" "VS Code" code` | Añadir un atajo (`atajos editar`, `ver` y `quitar`) |
