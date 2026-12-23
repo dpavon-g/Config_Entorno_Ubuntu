@@ -1,20 +1,27 @@
 #!/usr/bin/env bash
-# Enciende o apaga el tiling: tiling [on|off|toggle|status]
+# Enciende o apaga el tiling: tiling [on|off|toggle|status] [--silencio]
 set -euo pipefail
-T=tilingshell@ferrarodomenico.com
-A=tiling-assistant@ubuntu.com   # ajuste a mitades de Ubuntu, usado cuando el tiling está apagado
-has() { gnome-extensions list | grep -qxF "$1"; }
-active() { gnome-extensions list --enabled | grep -qxF "$T"; }
-msg() { echo "$1"; notify-send -a Tiling -i view-grid-symbolic -h int:transient:1 "$1" 2>/dev/null || true; }
+T=mantel@jith.github.io
+A=tiling-assistant@ubuntu.com   # medias pantallas de Ubuntu, para cuando el tiling está apagado
+WM=org.gnome.desktop.wm.keybindings MU=org.gnome.mutter.keybindings
+quiet=0; cmd=toggle
+for a in "$@"; do if [ "$a" = --silencio ]; then quiet=1; else cmd="$a"; fi; done
+has() { gnome-extensions list 2>/dev/null | grep -xF "$1" >/dev/null; }
+active() { gnome-extensions list --enabled | grep -xF "$T" >/dev/null; }
+msg() { [ "$quiet" = 1 ] || { echo "$1"; notify-send -a Tiling -i view-grid-symbolic -h int:transient:1 "$1" 2>/dev/null || true; }; }
 
-has "$T" || { msg "Tiling Shell no está cargado: cierra sesión y vuelve a entrar"; exit 1; }
-cmd="${1:-toggle}"
+if [ "$quiet" = 1 ]; then for _ in $(seq 20); do if has "$T"; then break; fi; sleep 0.5; done; fi
+has "$T" || { msg "El tiling no está cargado: cierra sesión y vuelve a entrar"; exit 1; }
 if [ "$cmd" = toggle ]; then if active; then cmd=off; else cmd=on; fi; fi
-# Las dos extensiones tocan los mismos ajustes de mutter: primero se apaga una y luego se enciende la otra
 case "$cmd" in
   on)  if has "$A"; then gnome-extensions disable "$A"; sleep 0.4; fi
+       # Super+flechas pasa a mover el foco: se sueltan los atajos de GNOME que lo usan
+       gsettings set $MU toggle-tiled-left "[]"; gsettings set $MU toggle-tiled-right "[]"
+       gsettings set $WM maximize "[]"; gsettings set $WM unmaximize "[]"
        gnome-extensions enable "$T"; msg "Tiling activado" ;;
   off) gnome-extensions disable "$T"; sleep 0.4
+       gsettings reset $MU toggle-tiled-left; gsettings reset $MU toggle-tiled-right
+       gsettings reset $WM maximize; gsettings reset $WM unmaximize
        if has "$A"; then gnome-extensions enable "$A"; fi; msg "Tiling desactivado" ;;
   status) if active; then echo on; else echo off; fi ;;
   *) echo "Uso: tiling [on|off|toggle|status]" >&2; exit 2 ;;

@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Atajos de teclado para abrir programas.
+  atajos                                  aplica la lista y actualiza los apuntes del fondo
+  atajos ver                              muestra la lista
+  atajos poner "Super C" "VS Code" code   añade o cambia uno
+  atajos quitar "Super C"                 lo quita
+  atajos editar                           abre la lista en un editor y la aplica"""
+import ast, glob, os, subprocess, sys
+CONF = os.path.expanduser("~/.local/share/gnome-setup/apps.conf")
+MK = "org.gnome.settings-daemon.plugins.media-keys"
+BASE = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-setup-app-"
+MODS = {"super": "<Super>", "ctrl": "<Control>", "control": "<Control>", "alt": "<Alt>", "shift": "<Shift>", "mayús": "<Shift>"}
+KEYS = {"enter": "Return", "intro": "Return", "espacio": "space", "supr": "Delete", "tab": "Tab", "esc": "Escape",
+        "←": "Left", "→": "Right", "↑": "Up", "↓": "Down"}
+
+def binding(combo):
+    parts = combo.replace("+", " ").split()
+    mods = sorted({MODS[p.lower()] for p in parts if p.lower() in MODS})
+    keys = [p for p in parts if p.lower() not in MODS]
+    if len(keys) != 1: sys.exit(f"«{combo}»: pon una sola tecla además de Super, Ctrl, Alt o Shift.")
+    if not mods and not keys[0].upper().startswith(("F", "XF86")): sys.exit(f"«{combo}» necesita Super, Ctrl o Alt.")
+    k = KEYS.get(keys[0].lower(), keys[0].lower() if len(keys[0]) == 1 else keys[0])
+    try:
+        import gi; gi.require_version("Gdk", "4.0")
+        from gi.repository import Gdk
+        if Gdk.keyval_from_name(k) in (0, 0xffffff): sys.exit(f"No conozco la tecla «{keys[0]}».")
+    except (ImportError, ValueError): pass
+    return "".join(mods) + k
+
+def norm(b):   # para comparar sin que importe el orden
+    b = b.replace("<Primary>", "<Control>").replace("<Ctrl>", "<Control>")
+    m = tuple(sorted(x.lower() for x in b.split(">")[:-1]))
+    return m, b.split(">")[-1].lower()
+
+def in_use():
+    used = {}
+    ext = os.path.expanduser("~/.local/share/gnome-shell/extensions/")
+    src = [([], s) for s in ("org.gnome.desktop.wm.keybindings", "org.gnome.shell.keybindings", "org.gnome.mutter.keybindings",
+           "org.gnome.mutter.wayland.keybindings", MK, "org.gnome.shell.extensions.dash-to-dock")]
+    src += [(["--schemadir", ext + "mantel@jith.github.io/schemas"], "org.gnome.shell.extensions.mantel"),
+            (["--schemadir", ext + "clipboard-indicator@tudmotu.com/schemas"], "org.gnome.shell.extensions.clipboard-indicator")]
+    for opt, s in src:
+        r = subprocess.run(["gsettings", *opt, "list-recursively", s], text=True, capture_output=True)
+        for line in r.stdout.splitlines():
+            try: _, key, val = line.split(" ", 2); val = ast.literal_eval(val)
+            except (ValueError, SyntaxError): continue
+            for b in val if isinstance(val, list) else []:
+                if isinstance(b, str) and b and not b.startswith("/"): used.setdefault(norm(b), key)
+    return used
+
+def rows():
+    out = []
+    for l in open(CONF, encoding="utf-8"):
+        p = [x.strip() for x in l.split("|", 2)]
+        if l.strip() and not l.startswith("#"):
+            if len(p) != 3 or not all(p): sys.exit(f"Línea incompleta en {CONF}: {l.strip()}")
+            out.append(p)
+    return out
+
+def apply():
+    todo, seen, used = [], {}, in_use()
+    for combo, name, cmd in rows():
+        b = binding(combo); n = norm(b)
+        if n in seen: sys.exit(f"«{combo}» está repetido.")
+        if n in used: sys.exit(f"«{combo}» ya lo usa GNOME ({used[n]}). Elige otra combinación.")
+        seen[n] = 1; todo.append((name, cmd, b))
+    old = ast.literal_eval(subprocess.check_output(["gsettings", "get", MK, "custom-keybindings"], text=True).strip().removeprefix("@as "))
+    for p in old:
+        if p.startswith(BASE): subprocess.call(["dconf", "reset", "-f", p])
+    paths = []
+    for i, t in enumerate(todo):
+        paths.append(f"{BASE}{i}/")
+        for k, v in zip(("name", "command", "binding"), t):
+            subprocess.check_call(["gsettings", "set", f"{MK}.custom-keybinding:{paths[-1]}", k, v])
+    subprocess.check_call(["gsettings", "set", MK, "custom-keybindings", str([p for p in old if not p.startswith(BASE)] + paths)])
+    print(f"{len(todo)} atajos activos")
+    f = os.path.expanduser("~/.local/bin/fondo")
+    if os.path.exists(f) and "--sin-fondo" not in sys.argv: subprocess.call([f])
+
+def save(text):
+    before = open(CONF, encoding="utf-8").read()
+    open(CONF, "w", encoding="utf-8").write(text)
+    try: apply()
+    except SystemExit:
+        open(CONF, "w", encoding="utf-8").write(before); raise
+
+def without(combo):
+    n = norm(binding(combo))
+    return "".join(l for l in open(CONF, encoding="utf-8") if not l.strip() or l[0] == "#" or norm(binding(l.split("|")[0])) != n)
+
+a = [x for x in sys.argv[1:] if x != "--sin-fondo"]
+if not a: apply()
+elif a[0] == "ver":
+    for c, n, x in rows(): print(f"{c:18} {n:18} {x}")
+elif a[0] == "poner" and len(a) >= 4: save(without(a[1]).rstrip("\n") + f"\n{a[1]} | {a[2]} | {' '.join(a[3:])}\n")
+elif a[0] == "quitar" and len(a) == 2: save(without(a[1]))
+elif a[0] == "editar": subprocess.call([os.environ.get("EDITOR", "nano"), CONF]); apply()
+else: sys.exit(__doc__)

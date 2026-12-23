@@ -27,6 +27,8 @@ binding='<Super><Shift>t'
 
 [org/gnome/shell/extensions/dash-to-dock]
 dock-position='BOTTOM'
+shortcut=@as []
+shortcut-text=''
 dock-fixed=false
 extend-height=false
 autohide=true
@@ -84,9 +86,37 @@ private-mode-binding=@as []
 history-size=30
 cache-only-favorites=true
 
-[org/gnome/shell/extensions/tilingshell]
-enable-autotiling=true
-inner-gaps=uint32 8
-outer-gaps=uint32 8
-enable-window-border=true
-window-border-width=uint32 2
+[org/gnome/shell/extensions/mantel]
+auto-tile=true
+workspace-numbers=false
+autohide=false
+guard-logout=false
+focus-follows-mouse=false
+gap=8
+border=2
+toggle-float=['<Super>g']
+toggle-maximize=['<Super>f']
+toggle-split=['<Super>r']
+focus-left=['<Super>Left']
+focus-right=['<Super>Right']
+focus-up=['<Super>Up']
+focus-down=['<Super>Down']
+swap-left=['<Super><Shift>Left']
+swap-right=['<Super><Shift>Right']
+swap-up=['<Super><Shift>Up']
+swap-down=['<Super><Shift>Down']
+resize-left=['<Super><Control>Left']
+resize-right=['<Super><Control>Right']
+resize-up=['<Super><Control>Up']
+resize-down=['<Super><Control>Down']
+resize-left-lot=['<Super><Control><Alt>Left']
+resize-right-lot=['<Super><Control><Alt>Right']
+resize-up-lot=['<Super><Control><Alt>Up']
+resize-down-lot=['<Super><Control><Alt>Down']
+
+[org/gnome/desktop/wm/keybindings]
+close=['<Alt>F4', '<Super>q']
+move-to-monitor-left=['<Super><Control><Shift>Left']
+move-to-monitor-right=['<Super><Control><Shift>Right']
+move-to-monitor-up=['<Super><Control><Shift>Up']
+move-to-monitor-down=['<Super><Control><Shift>Down']

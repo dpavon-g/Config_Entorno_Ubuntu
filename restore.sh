@@ -14,7 +14,7 @@ dconf load /org/gnome/ < "$B/gnome.dconf"
 for f in .zshrc .p10k.zsh .config/kitty/kitty.conf; do
   if [ -e "$B/$f" ]; then cp -a "$B/$f" "$HOME/$f"; fi
 done
-rm -f "$HOME/.oh-my-zsh/custom/gnome-setup.zsh"
+rm -f "$HOME/.oh-my-zsh/custom/gnome-setup.zsh" "$HOME/.config/autostart/gnome-setup-tiling.desktop"
 echo "Hecho. Cierra sesión y vuelve a entrar."
 echo "Los paquetes siguen instalados. Para quitar zram:"
 echo "  sudo rm /etc/systemd/zram-generator.conf /etc/sysctl.d/90-gnome-setup.conf   (y reinicia)"

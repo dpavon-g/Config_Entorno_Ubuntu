@@ -54,7 +54,11 @@ def notes(src, dst, height):
                 text(p, x + (w - tw) / 2, y, KEY, (*lav, .88))
             x += w + 6
         return x
-    rows = [l.strip() for l in open(os.path.join(files, "atajos.txt"), encoding="utf-8") if l.strip() and l[0] != "#"]
+    def lines(name):
+        f = os.path.join(files, name)
+        return [l.strip() for l in open(f, encoding="utf-8") if l.strip() and l[0] != "#"] if os.path.exists(f) else []
+    apps = ["|".join(l.split("|", 2)[:2]) for l in lines("apps.conf")]
+    rows = lines("atajos.txt") + (["[Programas]"] + apps if apps else [])
     pairs = [[p.strip() for p in r.split("|", 1)] for r in rows]
     left = max((keys(p[0].split(), 0, 0, False) for p in pairs if len(p) == 2), default=0) + 22
     right = max((text(p[1], 0, 0, TXT, lav, draw=False) for p in pairs if len(p) == 2), default=0)

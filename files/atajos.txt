@@ -1,11 +1,12 @@
 # Apuntes del fondo. Edita ~/.local/share/gnome-setup/atajos.txt y ejecuta: fondo
 # [Título] abre un grupo; "teclas | descripción". Las teclas se separan con espacios.
+# Los programas de apps.conf se añaden solos al final.
 [Tiling]
 Super Shift T | Activar o desactivar
-Super ← ↑ ↓ → | Mover a otra zona
-Ctrl + arrastrar | Elegir zona
-Ctrl Alt + arrastrar | Ocupar varias zonas
-[Sin tiling]
-Super ← → | Media pantalla
-Super ↑ | Maximizar
-Super ↓ | Restaurar
+Super ← ↑ ↓ → | Cambiar de ventana
+Super Ctrl ← ↑ ↓ → | Cambiar tamaño
+Super Shift ← ↑ ↓ → | Mover de sitio
+Super R | Girar la división
+Super F | Maximizar
+Super G | Dejar flotante
+Super Q | Cerrar

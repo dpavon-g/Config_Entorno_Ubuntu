@@ -35,12 +35,21 @@ frecuencia más altas y **pregunta antes de cambiar nada**.
 | | |
 |---|---|
 | Super+Shift+T, `tiling on`, `tiling off` | Activar o desactivar el tiling |
+| Super+flechas | Cambiar de ventana |
+| Super+Ctrl+flechas | Cambiar el tamaño (con Alt, más deprisa) |
+| Super+Shift+flechas | Mover la ventana de sitio |
+| Super+R / F / G / Q | Girar la división / maximizar / flotante / cerrar |
+| Super+Enter | Claude Code con sudo (pide la contraseña; hay que tenerlo instalado) |
+| Super+Shift+Enter / Super+E / Super+B | Terminal / archivos / navegador |
+| `atajos poner "Super C" "VS Code" code` | Añadir un atajo (`atajos editar`, `ver` y `quitar`) |
 | `pantalla` | Buscar el mejor modo del monitor (`--ver` solo lo muestra) |
 | `fondo` | Volver a poner el fondo (`--sin-notas` lo deja limpio) |
 | Super+V / Super+M | Portapapeles / notificaciones |
 | Tab, Ctrl+R, Ctrl+T (terminal) | Autocompletar, historial y archivos, con búsqueda |
 | Esc Esc (terminal) | Añadir sudo al comando |
 | `z nombre` | Saltar a una carpeta visitada |
+
+El tiling arranca encendido y necesita GNOME 50 o posterior.
 
 ## Personalizar
 

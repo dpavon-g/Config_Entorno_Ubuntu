@@ -1,0 +1,6 @@
+#!/bin/sh
+# Abre kitty en la carpeta personal con Claude Code como administrador.
+# Al salir de Claude, la terminal se queda abierta.
+cd "$HOME" || exit 1
+c="$HOME/.local/bin/claude"; [ -x "$c" ] || c="$(command -v claude || echo claude)"
+exec kitty --title Claude sh -c 'sudo "$0"; exec "${SHELL:-bash}"' "$c"

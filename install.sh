@@ -33,8 +33,8 @@ PACKAGES=(zsh git curl unzip xz-utils python3 python3-gi-cairo gir1.2-pango-1.0 
 
 EXTENSIONS=(blur-my-shell@aunetx just-perfection-desktop@just-perfection
   caffeine@patapon.info clipboard-indicator@tudmotu.com
-  tilingshell@ferrarodomenico.com)
-TILING=tilingshell@ferrarodomenico.com   # se instala, pero empieza apagada
+  mantel@jith.github.io)
+TILING=mantel@jith.github.io   # necesita GNOME 50; en otros se queda el ajuste a mitades de Ubuntu
 
 # ---------------------------------------------------------------- sistema
 system_setup() {
@@ -126,9 +126,11 @@ desktop() {
   # Se copia todo a la carpeta personal: después, esta carpeta se puede mover o borrar
   local sh="$HOME/.local/share/gnome-setup" b
   mkdir -p "$HOME/.local/bin" "$sh"
-  for b in tiling fondo pantalla; do install -m 755 "$DIR/bin/$b" "$HOME/.local/bin/$b"; done
+  for b in tiling fondo pantalla atajos claude-sudo; do install -m 755 "$DIR/bin/$b" "$HOME/.local/bin/$b"; done
   install -m 644 "$DIR"/files/wallpaper*.png "$sh/"
-  [ -f "$sh/atajos.txt" ] || install -m 644 "$DIR/files/atajos.txt" "$sh/atajos.txt"
+  for b in atajos.txt apps.conf; do   # si ya los has personalizado, se respetan
+    [ -f "$sh/$b" ] || install -m 644 "$DIR/files/$b" "$sh/$b"
+  done
 
   # Listas: se añade a lo que ya haya, sin pisarlo
   python3 -I - "$TILING" "${READY[@]}" <<'P'
@@ -140,9 +142,15 @@ def put(s, k, v): subprocess.check_call(["gsettings", "set", s, k, str(v)])
 tiling, ready = sys.argv[1], sys.argv[2:]
 sh = "org.gnome.shell"
 on = get(sh, "enabled-extensions")
-new = [u for u in ready if u != tiling and u not in on]
-put(sh, "enabled-extensions", on + new)
-put(sh, "disabled-extensions", [u for u in get(sh, "disabled-extensions") if u not in ready or u == tiling])
+off = [u for u in get(sh, "disabled-extensions") if u not in ready]
+if tiling in ready:   # arranca con el tiling encendido
+    rivals = ["tiling-assistant@ubuntu.com", "tilingshell@ferrarodomenico.com"]
+    on = [u for u in on if u not in rivals]
+    off += [u for u in rivals[:1] if u not in off]
+    for s, k in (("mutter", "toggle-tiled-left"), ("mutter", "toggle-tiled-right"), ("desktop.wm", "maximize"), ("desktop.wm", "unmaximize")):
+        put(f"org.gnome.{s}.keybindings", k, [])
+put(sh, "enabled-extensions", on + [u for u in ready if u not in on])
+put(sh, "disabled-extensions", off)
 mk = "org.gnome.settings-daemon.plugins.media-keys"
 p = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-setup-tiling/"
 ks = get(mk, "custom-keybindings")
@@ -152,6 +160,11 @@ P
 
   dconf write /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-setup-tiling/command \
     "'$HOME/.local/bin/tiling toggle'"
+  if [[ " ${READY[*]} " == *" $TILING "* ]]; then
+    mkdir -p "$HOME/.config/autostart"
+    printf '[Desktop Entry]\nType=Application\nName=Tiling al iniciar\nExec=%s on --silencio\nNoDisplay=true\n' \
+      "$HOME/.local/bin/tiling" > "$HOME/.config/autostart/gnome-setup-tiling.desktop"
+  fi
 }
 
 terminal() {
@@ -214,6 +227,7 @@ user_setup() {
   backup; fonts; extensions; desktop; terminal; shell_setup
   say "Pantalla"
   python3 "$HOME/.local/bin/pantalla" || true
+  python3 "$HOME/.local/bin/atajos" --sin-fondo || warn "Revisa los atajos con: atajos editar"
   python3 "$HOME/.local/bin/fondo" || warn "No pude poner el fondo; ejecuta 'fondo' dentro de GNOME."
   say "Listo. Cierra sesión y vuelve a entrar para cargar las extensiones."
   echo "    Tiling: Super+Shift+T, o el comando 'tiling on|off'"
